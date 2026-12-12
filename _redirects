@@ -1,0 +1,6 @@
+# Cloudflare Pages / Netlify: routes from ТЗ 5.1 (rewrite, URL stays the same)
+/shop/:id                    /book.html   200
+/shop/:id/booking            /book.html   200
+/shop/:id/master/:mid        /book.html   200
+/admin/online-booking        /admin.html  200
+/super-admin/barbershops/:id /super.html  200
