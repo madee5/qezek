@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QEZEK — онлайн-запись и CRM для салонов</title>
+<meta name="claude:search" content="Лендинг SaaS-продукта QEZEK: онлайн-запись и CRM для салонов красоты и барбершопов Казахстана. Тёмный минималистичный дизайн с лаймовым акцентом, живой превью календаря, тарифы в тенге с переключателем месяц/год, форма создания салона и FAQ на русском и казахском. Похоже на YCLIENTS, Booksy, Linear.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<script>/* public booking links: <artifact or domain>#slug and #m-<token> open the client page */
+(function(){function go(){var h=decodeURIComponent(location.hash.slice(1));var own=['features','pricing','faq','signup','how'];
+if(h&&own.indexOf(h)<0&&/^(m-[a-f0-9]{24,64}|[a-z0-9][a-z0-9-]{1,39})$/.test(h)){location.replace('book.html#'+h)}}go();addEventListener('hashchange',go)})();</script>
+<style>
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.eyebrow{color:var(--acc-txt);font-weight:700;font-size:14px;margin-bottom:12px}
+h2.t{font-size:clamp(28px,4vw,42px);max-width:720px}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;gap:20px;height:64px}
+.top nav{display:flex;gap:4px;margin-left:12px}
+.top nav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px}
+.top nav a:hover{color:var(--ink)}
+.top .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ico{width:40px;height:40px;padding:0}
+@media(max-width:900px){.top nav{display:none}}
+@media(max-width:560px){.top .login,.top .seg{display:none}}
+.dbar{background:color-mix(in srgb,var(--amber) 12%,var(--bg));color:var(--amber);font-size:13px;font-weight:600;text-align:center;padding:6px 16px}
+</style>
+<div class="dbar" data-i="demo_banner"></div>
+<header class="top"><div class="w">
+  <a class="logo" href="#"><span data-mark="28"></span>QEZEK</a>
+  <nav><a href="#features" data-i="nav_features"></a><a href="#pricing" data-i="nav_pricing"></a><a href="#faq" data-i="nav_faq"></a></nav>
+  <div class="r">
+    <div class="seg" aria-label="Язык"><button data-lang="ru">RU</button><button data-lang="kk">KZ</button></div>
+    <button class="btn ghost ico" data-theme-toggle></button>
+    <a class="btn ghost login" href="admin.html" data-i="nav_login"></a>
+    <a class="btn pri" href="#signup" data-i="nav_try"></a>
+  </div>
+</div></header>
+
+<style>
+.hero{padding:72px 0 56px;border:0}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.045em;max-width:880px;font-weight:800;animation:rise .6s var(--ease) both}
+.hero p.s,.hero .ctas,.hero .note{animation:rise .6s .08s var(--ease) both}
+.hero .mock{animation:rise .7s .16s var(--ease) both}
+.brandline{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--mut);padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:999px;margin-bottom:22px;background:var(--card)}
+.brandline b{color:var(--acc-txt)}
+.hero p.s{font-size:18px;color:var(--mut);max-width:600px;margin-top:20px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.hero .note{margin-top:14px;font-size:13px;color:var(--mut)}
+.mock{margin-top:56px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh2);overflow:hidden}
+.mock .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mock .bar b{font-size:15px}
+.mock .k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.mock .k div{padding:14px 16px;border-right:1px solid var(--line)}.mock .k div:last-child{border:0}
+.mock .k span{font-size:12px;color:var(--mut)}.mock .k b{display:block;font-size:22px;letter-spacing:-.02em}
+@media(max-width:640px){.mock .k{grid-template-columns:repeat(2,minmax(0,1fr))}.mock .k div:nth-child(2){border-right:0}.mock .k div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.cal{display:grid;grid-template-columns:56px repeat(var(--n),minmax(150px,1fr));overflow-x:auto}
+.cal .h{padding:10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;position:sticky;top:0}
+.cal .col{position:relative;border-left:1px solid var(--line);height:var(--hgt)}
+.cal .tm{position:relative;height:var(--hgt)}.cal .tm span{position:absolute;right:8px;font-size:11px;color:var(--mut);transform:translateY(-50%)}
+.cal .ln{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.5}
+.ev{position:absolute;left:4px;right:4px;border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.3;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--card));border-left:3px solid var(--c)}
+.ev b{display:block;font-size:12px}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--red);z-index:2}
+</style>
+<section class="hero"><div class="w">
+  <div class="brandline"><span data-mark="18"></span><span data-i="brand_line"></span></div>
+  <h1 data-i="hero_t"></h1>
+  <p class="s" data-i="hero_s"></p>
+  <div class="ctas"><a class="btn pri" href="#signup" data-i="hero_cta"></a><a class="btn" id="demoBook" href="book.html" data-i="hero_demo"></a><a class="btn ghost" href="admin.html" data-i="hero_admin"></a></div>
+  <p class="note" data-i="hero_note"></p>
+  <div class="mock" aria-label="Превью панели">
+    <div class="bar"><b id="mkName"></b><span class="badge ok"><span class="dot"></span><span id="mkDate"></span></span><span class="mut sm" style="margin-left:auto">admin.html · <span data-i="m_cal"></span></span></div>
+    <div class="k" id="mkK"></div>
+    <div class="cal" id="mkCal"></div>
+  </div>
+</div></section>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:40px}
+.feat div{background:var(--card);padding:28px}
+.feat svg{width:22px;height:22px;color:var(--acc-txt);margin-bottom:18px}
+.feat h3{font-size:17px;margin-bottom:8px}.feat p{color:var(--mut);font-size:15px}
+@media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.feat{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.steps div{padding:24px;border-radius:16px;border:1px solid var(--line)}
+.steps b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#101114;margin-bottom:16px}
+.steps h3{font-size:17px;margin-bottom:6px}.steps p{color:var(--mut)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="features"><div class="w">
+  <h2 class="t" data-i="f_t"></h2>
+  <div class="feat stagger" id="feat"></div>
+</div></section>
+<section><div class="w">
+  <h2 class="t" data-i="how_t"></h2>
+  <div class="steps"><div><b>1</b><h3 data-i="how1"></h3><p data-i="how1d"></p></div><div><b>2</b><h3 data-i="how2"></h3><p data-i="how2d"></p></div><div><b>3</b><h3 data-i="how3"></h3><p data-i="how3d"></p></div></div>
+</div></section>
+
+<style>
+.ph{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{padding:28px;display:flex;flex-direction:column;gap:18px}
+.plan.hot{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.plan .pr{font-size:40px;font-weight:800;letter-spacing:-.03em}.plan .pr small{font-size:15px;font-weight:600;color:var(--mut);letter-spacing:0}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;flex:1}
+.plan li{display:flex;gap:10px}.plan li::before{content:"";width:16px;height:16px;flex:none;margin-top:3px;border-radius:50%;background:color-mix(in srgb,var(--acc) 25%,transparent);box-shadow:inset 0 0 0 4px var(--card)}
+</style>
+<section id="pricing"><div class="w">
+  <div class="ph"><h2 class="t" data-i="p_t"></h2><div class="seg" id="billing"><button data-b="m" class="on" data-i="p_m"></button><button data-b="y" data-i="p_y"></button></div></div>
+  <div class="plans stagger" id="plans"></div>
+</div></section>
+
+<style>
+.su{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start}
+@media(max-width:860px){.su{grid-template-columns:minmax(0,1fr)}}
+.su form{padding:24px;display:grid;gap:14px}
+.slugrow{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.slugrow span{padding:0 0 0 12px;color:var(--mut);white-space:nowrap}
+.slugrow input{border:0;background:transparent;min-height:44px;padding:0 12px 0 2px;flex:1;outline:none}
+.err{color:var(--red);font-size:13px}
+.ok-box{padding:28px;display:grid;gap:12px;justify-items:start}
+.flow{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px;counter-reset:f}
+.flow li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 12px;counter-increment:f}
+.flow li::before{content:counter(f);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--acc-soft);color:var(--acc-txt);display:grid;place-items:center;font-weight:800}
+.flow span{color:var(--mut);font-size:14px}
+</style>
+<section id="signup"><div class="w su">
+  <div><h2 class="t" data-i="su_t"></h2><p class="mut" style="margin-top:14px" data-i="su_s"></p>
+   <ol class="flow"><li><b data-i="fl1"></b><span data-i="fl1d"></span></li><li><b data-i="fl2"></b><span data-i="fl2d"></span></li><li><b data-i="fl3"></b><span data-i="fl3d"></span></li></ol></div>
+  <div class="card" id="suBox">
+    <form id="suForm" novalidate>
+      <label class="fld"><span data-i="su_name"></span><input class="in" name="salon" autocomplete="organization"></label>
+      <div class="g2"><label class="fld"><span data-i="ld_name"></span><input class="in" name="name" autocomplete="name"></label>
+        <label class="fld"><span data-i="su_phone"></span><input class="in" name="phone" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" autocomplete="tel"></label></div>
+      <div class="g2"><label class="fld"><span data-i="su_city"></span><select class="in" name="city"><option>Астана</option><option>Алматы</option><option>Шымкент</option><option>Караганда</option><option>Актобе</option><option>Атырау</option><option>Кызылорда</option><option>Павлодар</option><option>Усть-Каменогорск</option><option>Тараз</option><option>Костанай</option><option>Актау</option><option>Туркестан</option></select></label>
+        <label class="fld"><span data-i="a_plan"></span><select class="in" name="plan"><option value="start" data-i="p1"></option><option value="pro" selected data-i="p2"></option><option value="net" data-i="p3"></option></select></label></div>
+      <label class="fld"><span data-i="ld_comment"></span><textarea class="in" name="comment" rows="2"></textarea></label>
+      <p class="err" id="suErr" role="alert"></p>
+      <button class="btn pri" type="submit" data-i="su_go"></button>
+    </form>
+  </div>
+</div></section>
+
+<style>
+.faq{margin-top:32px;display:grid;gap:8px;max-width:820px}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.faq summary{cursor:pointer;padding:18px 20px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--mut);font-weight:400;font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq p{padding:0 20px 18px;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mut);font-size:14px}
+footer .w{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+</style>
+<section id="faq"><div class="w">
+  <h2 class="t" data-i="faq_t"></h2>
+  <div class="faq"><details><summary data-i="q1"></summary><p data-i="a1"></p></details><details><summary data-i="q2"></summary><p data-i="a2"></p></details><details><summary data-i="q3"></summary><p data-i="a3"></p></details><details><summary data-i="q4"></summary><p data-i="a4"></p></details></div>
+</div></section>
+<footer><div class="w"><a class="logo" href="#"><span data-mark="28"></span>QEZEK</a><span data-i="foot"></span><span><a href="admin.html" data-i="nav_login"></a> · <a href="super.html">QEZEK staff</a> · © 2026</span></div></footer>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const {t,esc}=QZ;
+const ICONS=['<path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/>','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-6"/>','<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/>','<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'];
+let billing='m';
+const PRICES=[4990,12990,29990];
+function render(){
+ document.getElementById('feat').innerHTML=[1,2,3,4,5,6].map(i=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[i-1]}</svg><h3>${esc(t('f'+i))}</h3><p>${esc(t('f'+i+'d'))}</p></div>`).join('');
+ document.getElementById('plans').innerHTML=[1,2,3].map(i=>{const p=billing==='y'?Math.round(PRICES[i-1]*.8/10)*10:PRICES[i-1];return`<div class="card plan${i===2?' hot':''}"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:18px">${esc(t('p'+i))}</h3>${i===2?`<span class="badge ok">${esc(t('p_pop'))}</span>`:''}</div><div class="pr">${QZ.money(p)} <small>${esc(t('p_mo'))}</small></div><ul>${t('p'+i+'f').split('|').map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="btn${i===2?' pri':''}" href="#signup" data-plan="${i}">${esc(t('p_choose'))}</a></div>`}).join('');
+ mock();
+}
+function mock(){
+ const reg=QZ.store.registry();const tn=reg[0]&&QZ.store.load(reg[0].id);if(!tn||QZ.mode!=='demo'){document.querySelector('.mock').hidden=true;document.getElementById('demoBook').hidden=true;return}
+ document.getElementById('demoBook').href='book.html#'+(tn.settings.publicId||tn.settings.slug);
+ document.getElementById('mkName').textContent=tn.settings.name;
+ const d=QZ.today();document.getElementById('mkDate').textContent=QZ.fmtDate(d,{weekday:'long',day:'numeric',month:'long'});
+ const day=tn.bookings.filter(b=>b.date===d&&QZ.LIVE(b));
+ const rev=day.reduce((s,b)=>s+b.price,0);const staff=tn.staff.filter(m=>m.active).slice(0,4);
+ document.getElementById('mkK').innerHTML=[[t('a_bookings'),day.length],[t('a_revenue'),QZ.money(rev)],[t('a_avg'),QZ.money(day.length?rev/day.length:0)],[t('m_staff'),staff.length]].map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+ const o=QZ.toMin(tn.settings.open),c=Math.min(QZ.toMin(tn.settings.close),o+8*60),px=.9,H=(c-o)*px;
+ const cal=document.getElementById('mkCal');cal.style.setProperty('--n',staff.length);cal.style.setProperty('--hgt',H+'px');
+ let h='<div class="h"></div>'+staff.map(m=>`<div class="h"><img class="ava" src="${QZ.photo(m)}" width="24" height="24" alt="">${esc(m.name)}</div>`).join('');
+ const lines=[];for(let x=o;x<=c;x+=60)lines.push(x);
+ h+=`<div class="tm">${lines.map(x=>`<span style="top:${(x-o)*px}px">${QZ.hm(x)}</span>`).join('')}</div>`;
+ const nm=QZ.nowMin();
+ h+=staff.map(m=>`<div class="col">${lines.map(x=>`<div class="ln" style="top:${(x-o)*px}px"></div>`).join('')}${nm>o&&nm<c?`<div class="now" style="top:${(nm-o)*px}px"></div>`:''}${day.filter(b=>b.staffId===m.id&&b.start<c).map(b=>{const cl=tn.clients.find(x=>x.id===b.clientId)||{},s=tn.services.find(x=>x.id===b.serviceId)||{};return`<div class="ev" style="--c:${esc(m.color)};top:${(b.start-o)*px+1}px;height:${Math.min(b.dur,c-b.start)*px-2}px"><b>${QZ.hm(b.start)} ${esc(cl.name)}</b>${esc(s.name)}</div>`}).join('')}</div>`).join('');
+ cal.innerHTML=h;
+}
+document.getElementById('billing').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;billing=b.dataset.b;document.querySelectorAll('#billing button').forEach(x=>x.classList.toggle('on',x===b));render()});
+/* signup */
+const f=document.getElementById('suForm');
+document.getElementById('plans').addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(a)f.plan.value=['start','pro','net'][+a.dataset.plan-1]});
+f.addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('suErr');err.style.color='';err.textContent='';
+ const v={salon:f.salon.value.trim(),name:f.name.value.trim(),phone:QZ.normPhone(f.phone.value),city:f.city.value,planKey:f.plan.value,plan:f.plan.options[f.plan.selectedIndex].textContent,comment:f.comment.value.trim()};
+ if(!v.salon){err.textContent=t('su_name')+' ?';f.salon.focus();return}
+ if(!QZ.validPhone(f.phone.value)){err.textContent=t('b_err_phone');f.phone.focus();return}
+ const btn=f.querySelector('[type=submit]');btn.disabled=true;
+ try{await QZ.platform.addLead(v);document.getElementById('suBox').innerHTML=`<div class="ok-box rise"><div style="width:52px;height:52px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#101114">${QZ.icon('check',26)}</div><h3 style="font-size:20px">${esc(t('ld_ok'))}</h3><p class="mut">${esc(t('ld_ok_s'))}</p>${QZ.mode==='demo'?`<p class="demo-pill">${esc(t('ld_demo'))}</p>`:''}</div>`}
+ catch(x){err.textContent=x.message==='net'?t('b_err_net'):x.message;btn.disabled=false}});
+addEventListener('qz:lang',render);
+QZ.bindChrome();(QZ.ready||Promise.resolve()).then(render,render);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Панель салона — QEZEK</title>
+<meta name="claude:search" content="Административная CRM-панель салона красоты или барбершопа QEZEK: боковое меню, дашборд с выручкой, повторными визитами и загрузкой мастеров, календарь записей по мастерам на день, неделю и месяц с перетаскиванием, раздел онлайн-записи со ссылкой и QR-кодом, сотрудники с фото, услуги, клиенты, графики работы, интеграции WhatsApp и Telegram, роли и настройки. Русский и казахский, тенге, тёмная и светлая тема.">
+<script>if(/^\/admin\//.test(location.pathname))document.write('<base href="/">')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+.lay{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
+h1.pt{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em}
+</style>
+</head>
+<body>
+<div class="lay" id="lay">
+
+<style>
+aside{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg)}
+aside .top{display:flex;align-items:center;justify-content:space-between;padding:4px 6px}
+aside .tsel{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--card);box-shadow:var(--sh1);transition:border-color var(--t)}
+aside .tsel:hover{border-color:var(--line2)}
+aside .tsel .lg{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;flex:none}
+aside .tsel select{border:0;background:transparent;font-weight:700;font-size:14px;width:100%;min-height:32px;cursor:pointer;color:var(--ink);appearance:none}
+aside .tsel select option{background:var(--card)}
+aside .grp{font-size:11.5px;font-weight:700;color:var(--mut);padding:10px 10px 4px;letter-spacing:.02em}
+aside nav{display:grid;gap:1px}
+aside nav a{position:relative;display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--mut);font-weight:650;font-size:14px;min-height:38px;transition:background var(--t),color var(--t)}
+aside nav a:hover{background:var(--card);color:var(--ink)}
+aside nav a.on{background:var(--card);color:var(--ink);box-shadow:var(--sh1)}
+aside nav a.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+aside nav .cnt{margin-left:auto;font-size:11px;background:var(--amber);color:#101114;border-radius:999px;padding:0 7px;font-weight:800;line-height:18px}
+aside .bot{margin-top:auto;display:grid;gap:10px;padding-top:8px}
+aside .mode{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--amber) 9%,transparent);color:var(--amber);font-size:12px;font-weight:600;line-height:1.4}
+aside .mode.live{background:var(--acc-soft);color:var(--acc-txt)}
+@media(max-width:960px){aside{position:fixed;left:0;top:0;bottom:0;width:284px;z-index:90;transform:translateX(-102%);transition:transform .28s var(--ease);box-shadow:0 0 60px rgba(0,0,0,.5)}aside.open{transform:none}}
+.scrim{display:none}@media(max-width:960px){.scrim.on{display:block;position:fixed;inset:0;background:rgba(6,7,9,.55);z-index:80;animation:fadeIn .2s}}
+.tabbar{display:none}
+@media(max-width:960px){.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar a,.tabbar button{display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:700;color:var(--mut);text-decoration:none;background:none;border:0;cursor:pointer}
+ .tabbar .on{color:var(--ink)}.tabbar .on svg{color:var(--acc-txt)}
+ body{padding-bottom:72px}}
+</style>
+<aside id="side">
+  <div class="top"><a class="logo" href="#dash"><span data-mark="26"></span>QEZEK</a><button class="btn ghost ico sm" data-theme-toggle></button></div>
+  <div class="tsel"><div class="lg" id="tLg">·</div><div style="flex:1;min-width:0"><select id="tSel" aria-label="Салон"></select><div class="mut" id="tId" style="font-size:11.5px;font-weight:600;padding-left:1px"></div></div></div>
+  <nav id="nav"></nav>
+  <div class="bot">
+    <div class="mode" id="modeBox"></div>
+    <div style="display:flex;gap:6px;align-items:center;justify-content:space-between"><div class="seg"><button data-lang="ru">RU</button><button data-lang="kk">KZ</button></div><button class="btn ghost sm" id="logout">Выйти</button></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<nav class="tabbar" id="tabbar"></nav>
+
+<style>
+main{padding:0 32px 64px}
+@media(max-width:600px){main{padding:0 14px 40px}}
+.tb{display:flex;align-items:center;gap:12px;padding:20px 0 18px;flex-wrap:wrap;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:30}
+.tb .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.burger{display:none}@media(max-width:960px){.burger{display:inline-flex}}
+@media(max-width:600px){.tb{padding:12px 0}.tb .acts{margin-left:0;width:100%}}
+.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+@media(max-width:1280px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp>div{background:var(--card);padding:16px 18px}
+.kp span{font-size:12.5px;color:var(--mut);font-weight:600}
+.kp b{display:block;font-size:clamp(19px,1.8vw,25px);letter-spacing:-.03em;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}
+.kp small{display:block;font-size:12px;color:var(--mut);margin-top:2px;font-weight:600}.kp small.up{color:var(--acc-txt)}
+.g{display:grid;gap:16px;margin-top:16px}
+.g.c2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g.c2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1100px){.g.c2,.g.c2b{grid-template-columns:minmax(0,1fr)}}
+.pn{padding:20px}.pn h3{font-size:15px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;letter-spacing:-.01em}
+.bars{display:flex;align-items:flex-end;gap:4px;height:190px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;position:relative}
+.bars i{display:block;width:100%;background:color-mix(in srgb,var(--acc) 38%,var(--card2));border-radius:5px 5px 2px 2px;min-height:2px;transform-origin:bottom;animation:grow .5s var(--ease) both}
+.bars div:hover i{background:var(--acc)}
+.bars div.td i{background:var(--acc)}
+.bars small{font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bars .tip{position:absolute;bottom:calc(100% + 4px);background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:700;padding:4px 7px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}
+.bars div:hover .tip{opacity:1}
+@keyframes grow{from{transform:scaleY(0)}}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin-bottom:14px;font-size:14px}
+.hr .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.hr .tr i{display:block;height:100%;background:var(--acc);border-radius:3px;transform-origin:left;animation:growX .6s var(--ease) both}
+@keyframes growX{from{transform:scaleX(0)}}
+.ld{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-bottom:14px}
+.ld .tr{grid-column:2/-1;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.ld .tr i{display:block;height:100%;border-radius:3px;animation:growX .6s var(--ease) both}
+.ld img{grid-row:span 2}
+.rw{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.rw:last-child{border:0}
+.rw .tm{font-weight:750;width:48px;flex:none;font-variant-numeric:tabular-nums}.rw .tx{flex:1}.rw .tx span{display:block;font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:650;color:var(--mut);font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer;transition:background var(--t)}tr.click:hover td{background:var(--card2)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<style>
+.calw{border:1px solid var(--line);border-radius:var(--r2);background:var(--card);overflow:auto;max-height:calc(100vh - 170px);position:relative;box-shadow:var(--sh1)}
+.cg{display:grid;grid-template-columns:56px repeat(var(--n),minmax(var(--cw),1fr));min-width:max-content;width:100%}
+.cg .hd{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--line);padding:10px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;min-height:60px}
+.cg .hd.corner{left:0;z-index:5}
+.cg .hd small{display:block;font-weight:600;color:var(--mut);font-size:11.5px}
+.cg .hd .lb{height:3px;border-radius:2px;background:var(--card2);margin-top:5px;overflow:hidden;width:90px}.cg .hd .lb i{display:block;height:100%;background:var(--acc)}
+.cg .hd.td{color:var(--acc-txt)}
+.cg .tc{position:sticky;left:0;z-index:3;background:var(--card);height:var(--h);border-right:1px solid var(--line)}
+.cg .tc span{position:absolute;right:8px;font-size:11px;color:var(--mut);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.col{position:relative;height:var(--h);border-left:1px solid var(--line);cursor:copy}
+.col:hover{background:color-mix(in srgb,var(--ink) 1.5%,transparent)}
+.col .ln{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}.col .ln.hf{opacity:.45;border-top-style:dashed}
+.col .off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ink) 5%,transparent) 6px 7px);pointer-events:none}
+.col .nw{position:absolute;left:0;right:0;border-top:2px solid var(--red);z-index:2;pointer-events:none}.col .nw::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.ev{position:absolute;left:3px;right:3px;border-radius:9px;padding:5px 8px;font-size:12px;line-height:1.3;overflow:hidden;background:color-mix(in srgb,var(--c) 17%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-left:3px solid var(--c);cursor:grab;touch-action:none;user-select:none;z-index:1;transition:box-shadow var(--t),transform .12s}
+.ev:hover{box-shadow:var(--sh2);z-index:3}
+.ev b{display:block;font-weight:750}.ev span{color:var(--mut)}
+.ev.pending{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 12%,var(--card)) 0 8px,color-mix(in srgb,var(--c) 22%,var(--card)) 8px 16px)}
+.ev.arrived{box-shadow:inset 0 0 0 1px var(--c)}
+.ev.done,.ev.noshow{opacity:.55}.ev.cancelled{opacity:.35;text-decoration:line-through}
+.ev.drag{cursor:grabbing;box-shadow:0 14px 36px rgba(0,0,0,.45);z-index:10;opacity:.95;transition:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:12px;align-items:center}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--line);gap:1px}
+.mg .dn{background:var(--card);padding:10px;font-size:12px;font-weight:700;color:var(--mut);text-transform:capitalize}
+.mg button{background:var(--card);border:0;min-height:104px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:background var(--t)}
+.mg button:hover{background:var(--card2)}
+.mg button.out{opacity:.35}.mg button.td .d{background:var(--acc);color:#101114}
+.mg .d{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:14px}
+.mg .c{font-size:12.5px;font-weight:650;margin-top:auto}.mg .r{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.mg .lb{height:4px;border-radius:2px;background:var(--card2);overflow:hidden;margin-top:4px}.mg .lb i{display:block;height:100%;background:var(--acc)}
+@media(max-width:600px){.mg button{min-height:70px;padding:6px}.mg .r{display:none}.mg .d{width:24px;height:24px;font-size:12.5px}}
+</style>
+
+<style>
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.sc{padding:12px;display:grid;gap:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color var(--t),transform .12s,box-shadow var(--t)}
+.sc:hover{border-color:var(--line2);box-shadow:var(--sh2);transform:translateY(-1px)}
+.sc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px}
+.sc .nm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px}
+.sc .mt{padding:0 4px 4px}
+.ph-up{display:flex;align-items:center;gap:14px}
+.svl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:200px;overflow:auto;padding:4px}
+.svl label,.chkl{display:flex;gap:9px;align-items:center;font-size:14px;min-height:32px;cursor:pointer}
+.svl input,.chkl input[type=checkbox]:not(.sw){width:18px;height:18px;accent-color:var(--acc);flex:none}
+.wk td{padding:8px}
+.wk input[type=time]{min-height:40px;padding:6px 8px;width:100%;min-width:92px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:4px 6px 4px 12px;border-radius:999px;background:var(--card2);font-size:13px;font-weight:650}
+.chip button{border:0;background:transparent;color:var(--mut);cursor:pointer;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.chip button:hover{background:var(--line)}
+.ic{display:grid;gap:14px;padding:20px;align-content:start}
+.ic .h{display:flex;align-items:center;gap:12px}
+.ic .lg{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--ink2)}
+.ob{display:grid;gap:8px}
+.ob .msg{padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:6px;font-size:14px}
+.ob details summary{cursor:pointer;color:var(--mut);font-size:12px}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+@media(max-width:800px){.arch{grid-template-columns:minmax(0,1fr)}}
+.arch div{border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:var(--ink2)}.arch b{display:block;margin-bottom:6px;color:var(--ink)}
+.check{display:grid;gap:8px}
+.check a{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:650;transition:border-color var(--t)}
+.check a:hover{border-color:var(--line2)}
+.check a i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center}
+.check a.ok i{background:var(--acc);border-color:var(--acc);color:#101114}
+.check a.ok{color:var(--mut)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--amber) 9%,transparent);color:var(--ink2);border:1px solid color-mix(in srgb,var(--amber) 22%,transparent)}
+.note svg{color:var(--amber);margin-top:1px}
+.note.info{background:color-mix(in srgb,var(--blue) 8%,transparent);border-color:color-mix(in srgb,var(--blue) 20%,transparent)}.note.info svg{color:var(--blue)}
+.ol{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.ol{grid-template-columns:minmax(0,1fr)}}
+.lnk{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font:600 15px ui-monospace,SFMono-Regular,monospace;color:var(--acc-txt);overflow-wrap:anywhere}
+.qrw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.qr{width:184px;height:184px;padding:12px;border-radius:16px;background:#fff;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.phone{width:100%;max-width:360px;margin:0 auto;aspect-ratio:9/18.5;border-radius:38px;border:10px solid #050506;background:#050506;box-shadow:0 0 0 1px var(--line2),var(--sh2);overflow:hidden;position:relative}
+.phone iframe{width:100%;height:100%;border:0;background:var(--bg);border-radius:28px}
+.txt{display:grid;gap:8px;margin-bottom:12px}
+.txt div{padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px;white-space:pre-wrap}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .card{width:100%;max-width:420px;padding:28px;display:grid;gap:14px}
+.md h2{font-size:18px;margin:22px 0 10px}.md h3{font-size:15px;margin:18px 0 8px}.md p,.md li{font-size:14px;color:var(--ink2);line-height:1.6}.md ol,.md ul{padding-left:22px;display:grid;gap:4px}.md pre{margin:10px 0}
+</style>
+<main>
+  <div class="note" id="roBar" hidden style="margin-top:16px"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Режим «только просмотр»: суперадминистратор ограничил изменения. Данные доступны для просмотра; по вопросам подписки свяжитесь с QEZEK.</span></div>
+  <div class="tb"><button class="btn ghost ico burger" id="burger" aria-label="Меню"></button><h1 class="pt" id="pt"></h1><div class="acts" id="tba"></div></div>
+  <div id="view"></div>
+</main>
+</div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="backend.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const {t,esc,money,hm}=QZ;const I=QZ.icon;
+const $=s=>document.querySelector(s);
+const IC={dash:'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/>',cal:QZ.I.cal,online:QZ.I.link,staff:QZ.I.users,services:'<circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M8.6 15.4L19 4M15.4 15.4L5 4"/>',clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-6 6.5-6s6 2.4 6.5 6M18 8v6M21 11h-6"/>',sched:QZ.I.clock,integr:'<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/>',settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',system:'<path d="M12 3l8.5 4.7v8.6L12 21l-8.5-4.7V7.7z"/><path d="M12 21v-9M20.5 7.7L12 12 3.5 7.7"/>'};
+const svg=(k,s=18)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const GROUPS=[[null,[['dash','m_dash'],['cal','m_cal'],['online','m_online'],['clients','m_clients']]],['a_salon',[['staff','m_staff'],['services','m_services'],['sched','m_sched']]],['g_system',[['integr','m_integr'],['settings','m_settings'],['system','m_system']]]];
+const ALL=GROUPS.flatMap(g=>g[1]);
+const ROLE_VIEWS={master:['cal','online','clients']};
+const STATUS_CLS={pending:'warn',confirmed:'info',arrived:'green',done:'ok',cancelled:'err',noshow:'err'};
+const STATUSES=['pending','confirmed','arrived','done','cancelled','noshow'];
+const badge=s=>`<span class="badge ${STATUS_CLS[s]||''}"><span class="dot"></span>${esc(t('s_'+s))}</span>`;
+let tn,view='dash',dlOK=false,lastView=null,acc=null;
+const ro=()=>!!acc&&acc.access==='READ_ONLY';
+const UI={period:'7',calDate:QZ.today(),calMode:'day',calStaff:'',schedStaff:null,cq:''};
+QZ.canDownload().then(v=>{dlOK=v;if(tn&&['clients','online'].includes(view))render()});
+function load(){tn=QZ.store.load(QZ.store.current())}
+const role=()=>QZ.auth?QZ.auth.role():'owner';
+const allowed=k=>!ROLE_VIEWS[role()]||ROLE_VIEWS[role()].includes(k);
+const cl=id=>tn.clients.find(c=>c.id===id)||{name:'—',phone:''};
+const sv=id=>tn.services.find(s=>s.id===id)||{name:'—',dur:30,price:0};
+const sf=id=>tn.staff.find(m=>m.id===id)||{name:'—',color:'#888'};
+
+/* ---------- shell ---------- */
+function shell(){
+ const reg=QZ.mode==='demo'?QZ.store.registry().filter(r=>r.id===tn.id):QZ.store.registry();
+ $('#tSel').innerHTML=reg.map(r=>`<option value="${esc(r.id)}" ${r.id===tn.id?'selected':''}>${esc(r.name||('№'+(acc?acc.num:'')))}</option>`).join('');$('#tSel').disabled=reg.length<2;
+ $('#tId').textContent=acc?`ID ${acc.num} · ${acc.login}`:'';
+ $('#roBar').hidden=!ro();
+ $('#tLg').textContent=(tn.settings.name||'?').trim()[0]||'?';
+ const pend=tn.bookings.filter(b=>b.status==='pending'&&b.date>=QZ.today()).length;
+ $('#nav').innerHTML=GROUPS.map(([g,items])=>{const vis=items.filter(([k])=>allowed(k));return vis.length?(g?`<div class="grp">${esc(t(g))}</div>`:'')+vis.map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${svg(k)}<span>${esc(t(l))}</span>${k==='cal'&&pend?`<span class="cnt">${pend}</span>`:''}</a>`).join(''):''}).join('');
+ $('#tabbar').innerHTML=['dash','cal','online','clients'].filter(allowed).map(k=>`<a href="#${k}" class="${k===view?'on':''}">${svg(k,22)}<span>${esc(t('m_'+k))}</span></a>`).join('')+`<button id="tbMore">${I('menu',22)}<span>${esc(t('m_more'))}</span></button>`;
+ $('#tbMore').onclick=openSide;
+ $('#modeBox').className='mode'+(QZ.mode==='supabase'?' live':'');
+ $('#modeBox').innerHTML=QZ.mode==='supabase'?`${I('shield',16)}<span>${esc(t('sys_mode_sb'))} · ${esc(role())}</span>`:`${I('shield',16)}<span>${esc(t('demo_banner'))}</span>`;
+}
+$('#burger').innerHTML=I('menu',20);
+$('#tSel').addEventListener('change',async e=>{if(QZ.backend)await QZ.backend.open(e.target.value);else QZ.store.setCurrent(e.target.value);load();render()});
+function openSide(){$('#side').classList.add('open');$('#scrim').classList.add('on')}
+$('#burger').addEventListener('click',openSide);
+$('#scrim').addEventListener('click',closeSide);
+function closeSide(){$('#side').classList.remove('open');$('#scrim').classList.remove('on')}
+function route(){const h=/\/admin\/online-booking\/?$/.test(location.pathname)&&!location.hash?'online':location.hash.slice(1);view=ALL.some(v=>v[0]===h)&&allowed(h)?h:(allowed('dash')?'dash':'cal');closeSide();render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+function setTop(title,acts){$('#pt').textContent=title;$('#tba').innerHTML=acts||''}
+const VIEW_FN=()=>({dash,cal,online,staff,services,clients,sched,integr,settings,system});
+function render(){if(!tn)load();if(!tn)return;shell();const v=$('#view');v.onclick=v.oninput=v.onchange=null;VIEW_FN()[view]();
+ if(lastView!==view){v.classList.remove('rise');void v.offsetWidth;v.classList.add('rise');lastView=view}QZ.applyI18n(v)}
+
+/* ---------- booking modal (create / edit / move / cancel) ---------- */
+function bookingModal(b,pre={}){
+ const isNew=!b;
+ if(!tn.services.length||!tn.staff.length){QZ.toast(t('m_services')+' / '+t('m_staff')+': '+t('a_none'));return}
+ const d=b?{...b}:{date:pre.date||QZ.today(),start:pre.start??QZ.toMin(tn.settings.open),staffId:pre.staffId||(tn.staff.find(m=>m.active)||{}).id,serviceId:pre.serviceId||(tn.services[0]||{}).id,status:'confirmed',note:'',clientId:pre.clientId};
+ const c=d.clientId?cl(d.clientId):{name:'',phone:''};
+ QZ.modal(`<h3>${esc(isNew?t('a_new_booking'):t('a_edit'))}${isNew?'':` <span class="mut sm" style="font-weight:600">· ${esc(b.code)}</span>`}</h3>
+ <datalist id="cdl">${tn.clients.map(x=>`<option value="${esc(x.name)}">${esc(QZ.fmtPhone(x.phone))}</option>`).join('')}</datalist>
+ <div class="g2"><label class="fld"><span>${esc(t('f_client'))}</span><input class="in" name="name" list="cdl" value="${esc(c.name)}" ${isNew?'':'readonly'} autocomplete="off"></label><label class="fld"><span>${esc(t('f_phone'))}</span><input class="in" name="phone" type="tel" value="${esc(c.phone?QZ.fmtPhone(c.phone):'')}" ${isNew?'':'readonly'} placeholder="+7"></label></div>
+ <label class="fld"><span>${esc(t('f_service'))}</span><select class="in" name="serviceId">${tn.services.map(s=>`<option value="${esc(s.id)}" ${s.id===d.serviceId?'selected':''}>${esc(s.name)} · ${s.dur} ${esc(t('b_min'))} · ${money(s.price)}</option>`).join('')}</select></label>
+ <div class="g2"><label class="fld"><span>${esc(t('f_master'))}</span><select class="in" name="staffId">${tn.staff.filter(m=>m.active||m.id===d.staffId).map(m=>`<option value="${esc(m.id)}" ${m.id===d.staffId?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
+ <label class="fld"><span>${esc(t('f_status'))}</span><select class="in" name="status">${STATUSES.map(s=>`<option value="${s}" ${s===d.status?'selected':''}>${esc(t('s_'+s))}</option>`).join('')}</select></label></div>
+ <div class="g2"><label class="fld"><span>${esc(t('f_date'))}</span><input class="in" type="date" name="date" value="${d.date}"></label><label class="fld"><span>${esc(t('f_time'))}</span><input class="in" type="time" step="900" name="time" value="${hm(d.start)}"></label></div>
+ <label class="fld"><span>${esc(t('f_note'))}</span><textarea class="in" name="note" rows="2">${esc(d.note)}</textarea></label>
+ <p id="merr" role="alert" style="color:var(--red);font-size:13px"></p>
+ <div class="acts">${isNew?'':`<button class="btn danger" id="mcan" style="margin-right:auto">${esc(t('a_cancel_booking'))}</button>`}<button class="btn" data-close>${esc(t('a_close'))}</button><button class="btn pri" id="msave">${esc(t('a_save'))}</button></div>`,(m,close)=>{
+  const g=n=>m.querySelector(`[name=${n}]`);let force=false;
+  if(isNew)g('name').addEventListener('change',()=>{const x=tn.clients.find(c=>c.name===g('name').value);if(x)g('phone').value=QZ.fmtPhone(x.phone)});
+  m.querySelector('#msave').onclick=()=>{const err=m.querySelector('#merr');err.textContent='';
+   const p={serviceId:g('serviceId').value,staffId:g('staffId').value,date:g('date').value,start:QZ.toMin(g('time').value),status:g('status').value,note:g('note').value};
+   if(!p.date||!g('time').value){err.textContent=t('f_date')+'?';return}
+   try{if(isNew){const name=g('name').value.trim();if(!name){err.textContent=t('b_err_name');return}const ph=g('phone').value;if(ph&&!QZ.validPhone(ph)){err.textContent=t('b_err_phone');return}
+     QZ.ops.create(tn,{...p,name,phone:ph,source:'admin',force})}
+    else QZ.ops.update(tn,b.id,p,{force});
+    close();QZ.toast(t('a_saved'));render()}
+   catch(e){if(e.message==='taken'){err.textContent=t('a_conflict');if(QZ.mode==='demo'){force=true;m.querySelector('#msave').textContent=t('a_save')+' ⚠'}}else err.textContent=e.message==='read_only'?'Режим «только просмотр»: изменения недоступны':e.message}};
+  const cb=m.querySelector('#mcan');cb&&(cb.onclick=()=>{try{QZ.ops.cancel(tn,b.id);close();QZ.toast(t('b_cancelled'));render()}catch(e){m.querySelector('#merr').textContent='Режим «только просмотр»: изменения недоступны'}});
+ });
+}
+
+/* ---------- dashboard ---------- */
+function range(){const n=+UI.period;return[QZ.addDays(QZ.today(),-(n-1)),QZ.today()]}
+function dash(){
+ setTop(t('m_dash'),`<div class="seg" id="per">${[['1','a_today'],['7','a_7d'],['30','a_30d']].map(([v,l])=>`<button data-p="${v}" class="${UI.period===v?'on':''}">${esc(t(l))}</button>`).join('')}</div><button class="btn pri" id="nb">${I('plus',16)}${esc(t('a_new_booking'))}</button>`);
+ $('#per').onclick=e=>{const b=e.target.closest('button');if(b){UI.period=b.dataset.p;render()}};$('#nb').onclick=()=>bookingModal(null);
+ const empty=!tn.services.length||!tn.staff.length;
+ const steps=[[tn.settings.address,'settings',t('m_settings')+': '+t('a_addr')],[tn.services.length,'services',t('a_add_service')],[tn.staff.length,'staff',t('a_add_staff')],[tn.staff.length,'sched',t('m_sched')],[tn.bookings.length,'online',t('o_t')]];
+ const [f,to]=range();const S=QZ.stats(tn,f,to);
+ const k=[[t('a_revenue'),money(S.revenue),S.planned?'+ '+money(S.planned):'','up'],[t('a_bookings'),S.count,t('a_cancel_rate')+' '+S.cancelPct+'%'],[t('a_avg'),money(S.avg),''],[t('a_clients_n'),S.clients,S.newc?'+'+S.newc+' '+t('a_newc').toLowerCase():'','up'],[t('a_repeat'),S.repeatPct+'%',S.returning+' '+t('a_repeat_s')],[t('a_load'),S.load+'%','']];
+ const nd=UI.period==='30'?30:14;const days=[];for(let i=nd-1;i>=0;i--){const d=QZ.addDays(QZ.today(),-i);days.push({d,v:tn.bookings.filter(b=>b.date===d&&b.status==='done').reduce((s,b)=>s+b.price,0)})}
+ const mx=Math.max(1,...days.map(x=>x.v));
+ const bySvc={};for(const b of S.done)bySvc[b.serviceId]=(bySvc[b.serviceId]||0)+b.price;
+ const svcRows=Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).slice(0,5);const sm=Math.max(1,...svcRows.map(x=>x[1]));
+ const staffRows=tn.staff.filter(m=>m.active).map(m=>{const mb=S.B.filter(b=>b.staffId===m.id);return{m,rev:mb.filter(b=>b.status==='done').reduce((s,b)=>s+b.price,0),n:mb.filter(QZ.LIVE).length,ld:QZ.load(tn,[m.id],f,to)}}).sort((a,b)=>b.ld-a.ld);
+ const today=tn.bookings.filter(b=>b.date===QZ.today()&&['pending','confirmed','arrived'].includes(b.status)).sort((a,b)=>a.start-b.start);
+ const pend=tn.bookings.filter(b=>b.status==='pending'&&b.date>=QZ.today()).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+ const ldc=p=>p>=85?'var(--red)':p>=60?'var(--acc)':'var(--blue)';
+ $('#view').innerHTML=`${banners()}${empty?`<div class="card pn" style="margin-bottom:16px"><h3>${esc(tn.settings.name)}</h3><div class="check">${steps.map(([ok,h,l])=>`<a href="#${h}" class="${ok?'ok':''}"><i>${ok?I('check',14):''}</i>${esc(l)}</a>`).join('')}</div></div>`:''}
+ <div class="kp stagger">${k.map(([a,b,c,u])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b>${c?`<small class="${u||''}">${esc(c)}</small>`:''}</div>`).join('')}</div>
+ <div class="g c2"><div class="card pn"><h3>${esc(t('a_rev_by_day'))}<span class="mut sm num">${money(days.reduce((s,x)=>s+x.v,0))}</span></h3><div class="bars">${days.map((x,i)=>`<div class="${x.d===QZ.today()?'td':''}"><span class="tip">${esc(QZ.fmtDate(x.d,{day:'numeric',month:'short'}))} · ${esc(money(x.v))}</span><i style="height:${x.v/mx*100}%;animation-delay:${i*15}ms"></i><small>${QZ.parse(x.d).getDate()}</small></div>`).join('')}</div></div>
+ <div class="card pn"><h3>${esc(t('a_load_staff'))}<span class="mut sm">${esc(t('a_'+(UI.period==='1'?'today':UI.period+'d')))}</span></h3>${staffRows.length?staffRows.map(r=>`<div class="ld"><img class="ava" src="${QZ.photo(r.m)}" width="32" height="32" alt=""><span style="font-weight:650">${esc(r.m.name)} <span class="mut sm" style="font-weight:600">· ${r.n} · ${money(r.rev)}</span></span><b class="num">${r.ld}%</b><div class="tr"><i style="width:${r.ld}%;background:${ldc(r.ld)}"></i></div></div>`).join(''):`<p class="mut">${esc(t('a_none'))}</p>`}</div></div>
+ <div class="g c2b"><div class="card pn"><h3>${esc(t('a_upcoming'))} · ${esc(t('a_today'))}<a class="btn sm ghost" href="#cal">${esc(t('m_cal'))}${I('chevR',14)}</a></h3>${today.length?today.slice(0,8).map(b=>`<div class="rw"><div class="tm">${hm(b.start)}</div><img class="ava" src="${QZ.photo(sf(b.staffId))}" width="32" height="32" alt=""><div class="tx"><b>${esc(cl(b.clientId).name)}</b><span>${esc(sv(b.serviceId).name)} · ${esc(sf(b.staffId).name)}</span></div>${b.status==='arrived'?`<button class="btn sm pri" data-st="done" data-id="${esc(b.id)}">${esc(t('s_done'))}</button>`:`<button class="btn sm" data-st="arrived" data-id="${esc(b.id)}">${esc(t('s_arrived'))}</button>`}</div>`).join(''):`<p class="mut">${esc(t('a_none'))}</p>`}</div>
+ <div class="card pn"><h3>${esc(t('a_pending'))}<span class="badge warn">${pend.length}</span></h3>${pend.length?pend.slice(0,5).map(b=>`<div class="rw"><div class="tx"><b>${esc(cl(b.clientId).name)}</b><span>${esc(QZ.fmtDate(b.date,{day:'numeric',month:'short'}))}, ${hm(b.start)} · ${esc(sv(b.serviceId).name)}</span></div><button class="btn sm pri" data-st="confirmed" data-id="${esc(b.id)}">${esc(t('a_confirm'))}</button></div>`).join(''):`<p class="mut">${esc(t('a_none'))}</p>`}
+ <h3 style="margin-top:24px">${esc(t('a_top_services'))}</h3>${svcRows.length?svcRows.map(([id,v],i)=>`<div class="hr"><span>${esc(sv(id).name)}</span><b class="num">${money(v)}</b><div class="tr"><i style="width:${v/sm*100}%;animation-delay:${i*40}ms"></i></div></div>`).join(''):`<p class="mut">${esc(t('a_none'))}</p>`}</div></div>`;
+ $('#view').onclick=e=>{const b=e.target.closest('[data-st]');if(b){try{QZ.ops.update(tn,b.dataset.id,{status:b.dataset.st});render()}catch(err){QZ.toast('Режим «только просмотр»: изменения недоступны')}}};
+}
+
+/* ---------- calendar: day / week / month ---------- */
+const PX=1.4;
+function cal(){
+ const d=UI.calDate,mode=UI.calMode,wk=mode==='week',mo=mode==='month';
+ const mon=QZ.addDays(d,-((QZ.parse(d).getDay()+6)%7));
+ const step=mo?0:wk?7:1;
+ setTop(t('m_cal'),`<div class="seg" id="cm"><button data-m="day" class="${mode==='day'?'on':''}">${esc(t('a_day'))}</button><button data-m="week" class="${wk?'on':''}">${esc(t('a_week'))}</button><button data-m="month" class="${mo?'on':''}">${esc(t('a_month'))}</button></div>
+ <div style="display:flex;gap:4px;align-items:center"><button class="btn sm ico" id="cp" aria-label="‹">${I('chevL',16)}</button><button class="btn sm" id="ct">${esc(t('a_today'))}</button><button class="btn sm ico" id="cn" aria-label="›">${I('chevR',16)}</button></div>
+ <input class="in" type="date" id="cd" value="${d}" style="width:auto;min-height:36px;padding:4px 10px">
+ ${mode!=='day'?`<select class="in" id="cs" style="width:auto;min-height:36px;padding:4px 10px">${role()==='master'?'':`<option value="">${esc(t('a_all_staff'))}</option>`}${tn.staff.map(m=>`<option value="${esc(m.id)}" ${UI.calStaff===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}
+ <button class="btn pri sm" id="nb">${I('plus',15)}${esc(t('a_new_booking'))}</button>`);
+ $('#cm').onclick=e=>{const b=e.target.closest('button');if(b){UI.calMode=b.dataset.m;render()}};
+ const shift=dir=>{if(mo){const x=QZ.parse(d);x.setDate(1);x.setMonth(x.getMonth()+dir);UI.calDate=QZ.ymd(x)}else UI.calDate=QZ.addDays(d,dir*step);render()};
+ $('#cp').onclick=()=>shift(-1);$('#cn').onclick=()=>shift(1);$('#ct').onclick=()=>{UI.calDate=QZ.today();render()};
+ $('#cd').onchange=e=>{if(e.target.value){UI.calDate=e.target.value;render()}};const cs=$('#cs');cs&&(cs.onchange=e=>{UI.calStaff=e.target.value;render()});
+ $('#nb').onclick=()=>bookingModal(null,{date:d});
+ const staff=tn.staff.filter(m=>m.active);
+ if(!staff.length){$('#view').innerHTML=`<div class="empty"><a class="btn pri" href="#staff">${esc(t('a_add_staff'))}</a></div>`;return}
+ const ids=UI.calStaff?[UI.calStaff]:staff.map(m=>m.id);
+ if(mo){monthView(d,ids);return}
+ const cols=wk?[0,1,2,3,4,5,6].map(i=>({date:QZ.addDays(mon,i),staff:UI.calStaff||null})):staff.map(m=>({date:d,staff:m.id}));
+ let o=QZ.toMin(tn.settings.open),c=QZ.toMin(tn.settings.close);
+ for(const b of tn.bookings)if(cols.some(x=>x.date===b.date)){o=Math.min(o,b.start);c=Math.max(c,b.start+b.dur)}
+ o=Math.floor(o/60)*60;c=Math.ceil(c/60)*60;const H=(c-o)*PX;
+ const lines=[];for(let x=o;x<=c;x+=30)lines.push(x);
+ const nm=QZ.nowMin();
+ const head=cols.map(x=>{if(wk){const dt=QZ.parse(x.date);const ld=QZ.load(tn,ids,x.date,x.date);return`<div class="hd ${x.date===QZ.today()?'td':''}"><div>${esc(dt.toLocaleDateString(QZ.loc(),{weekday:'short'}))} ${dt.getDate()}<small>${ld}% · ${tn.bookings.filter(b=>b.date===x.date&&ids.includes(b.staffId)&&QZ.LIVE(b)).length}</small><div class="lb"><i style="width:${ld}%"></i></div></div></div>`}
+  const m=sf(x.staff);const ld=QZ.load(tn,[m.id],d,d);const n=tn.bookings.filter(b=>b.staffId===m.id&&b.date===d&&QZ.LIVE(b)).length;return`<div class="hd"><img class="ava" src="${QZ.photo(m)}" width="32" height="32" alt=""><div>${esc(m.name)}<small>${n} · ${t('a_load').toLowerCase()} ${ld}%</small><div class="lb"><i style="width:${ld}%"></i></div></div></div>`}).join('');
+ const body=cols.map(x=>{
+  const offs=[];const sm=x.staff?[sf(x.staff)]:staff;
+  if(x.staff||sm.length===1){const s=QZ.staffDay(sm[0],x.date);if(!s)offs.push([o,c]);else{offs.push([o,QZ.toMin(s.from)],[QZ.toMin(s.to),c]);if(s.bf&&s.bt)offs.push([QZ.toMin(s.bf),QZ.toMin(s.bt)])}}
+  const evs=tn.bookings.filter(b=>b.date===x.date&&(x.staff?b.staffId===x.staff:ids.includes(b.staffId))&&b.status!=='cancelled');
+  const lanes=[];const pos=evs.sort((a,b)=>a.start-b.start).map(b=>{let l=0;while(lanes[l]&&lanes[l]>b.start)l++;lanes[l]=b.start+b.dur;return{b,l}});const nl=Math.max(1,lanes.length);
+  return`<div class="col" data-date="${x.date}" data-staff="${esc(x.staff||'')}">${offs.filter(([a,z])=>z>a).map(([a,z])=>`<div class="off" style="top:${(a-o)*PX}px;height:${(z-a)*PX}px"></div>`).join('')}${lines.map(l=>`<div class="ln ${l%60?'hf':''}" style="top:${(l-o)*PX}px"></div>`).join('')}${x.date===QZ.today()&&nm>o&&nm<c?`<div class="nw" style="top:${(nm-o)*PX}px"></div>`:''}
+  ${pos.map(({b,l})=>{const m=sf(b.staffId);const w=wk&&nl>1?`left:calc(${l/nl*100}% + 2px);right:auto;width:calc(${100/nl}% - 4px);`:'';return`<div class="ev ${b.status}" data-id="${esc(b.id)}" title="${esc(t('s_'+b.status))}" style="--c:${esc(m.color)};${w}top:${(b.start-o)*PX+1}px;height:${b.dur*PX-2}px"><b>${hm(b.start)} ${esc(cl(b.clientId).name)}</b><span>${esc(sv(b.serviceId).name)}${wk?' · '+esc(m.name):''}</span></div>`}).join('')}</div>`}).join('');
+ $('#view').innerHTML=`<div class="calw" id="cw"><div class="cg" style="--n:${cols.length};--cw:${wk?'124px':'180px'};--h:${H}px"><div class="hd corner"></div>${head}<div class="tc">${lines.filter(l=>l%60===0).map(l=>`<span style="top:${(l-o)*PX}px">${hm(l)}</span>`).join('')}</div>${body}</div></div>
+ <div class="legend">${STATUSES.map(s=>badge(s)).join('')}<span style="margin-left:auto">${esc('↕ ↔')} · ${esc(t('a_edit').toLowerCase())}</span></div>`;
+ const cw=$('#cw');if(d===QZ.today()&&nm>o)cw.scrollTop=Math.max(0,(nm-o)*PX-120);else cw.scrollTop=Math.max(0,(QZ.toMin(tn.settings.open)-o)*PX-20);
+ let drag=null;
+ cw.addEventListener('pointerdown',e=>{const ev=e.target.closest('.ev');if(!ev)return;e.preventDefault();const b=tn.bookings.find(x=>x.id===ev.dataset.id);drag={el:ev,b,y0:e.clientY,x0:e.clientX,top0:parseFloat(ev.style.top),moved:false,col:ev.parentElement};ev.setPointerCapture(e.pointerId)});
+ cw.addEventListener('pointermove',e=>{if(!drag)return;const dy=e.clientY-drag.y0,dx=e.clientX-drag.x0;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;drag.el.classList.add('drag');
+  const dm=Math.round(dy/PX/15)*15;drag.dm=dm;drag.el.style.top=(drag.top0+dm*PX)+'px';
+  drag.el.style.pointerEvents='none';const under=document.elementFromPoint(e.clientX,e.clientY);drag.el.style.pointerEvents='';const col=under&&under.closest('.col');
+  if(col){drag.col=col;const home=drag.el.parentElement.getBoundingClientRect(),tg=col.getBoundingClientRect();drag.el.style.transform=`translateX(${tg.left-home.left}px)`;drag.el.style.width=tg.width-6+'px';drag.el.style.left='3px';drag.el.style.right='auto'}
+  drag.el.querySelector('b').textContent=hm(drag.b.start+dm)+' '+cl(drag.b.clientId).name});
+ const end=()=>{if(!drag)return;const g=drag;drag=null;
+  if(!g.moved){bookingModal(g.b);return}
+  const ns=Math.max(0,g.b.start+(g.dm||0));const patch={start:ns,date:g.col.dataset.date};if(g.col.dataset.staff)patch.staffId=g.col.dataset.staff;
+  try{QZ.ops.update(tn,g.b.id,patch);QZ.toast(t('a_moved')+': '+hm(ns))}catch(err){QZ.toast(t('a_conflict'))}render()};
+ cw.addEventListener('pointerup',end);cw.addEventListener('pointercancel',()=>{drag=null;render()});
+ cw.addEventListener('click',e=>{if(e.target.closest('.ev'))return;const col=e.target.closest('.col');if(!col)return;const r=col.getBoundingClientRect();const mn=o+Math.floor((e.clientY-r.top)/PX/15)*15;bookingModal(null,{date:col.dataset.date,start:mn,staffId:col.dataset.staff||undefined})});
+}
+function monthView(d,ids){
+ const first=QZ.parse(d);first.setDate(1);const start=QZ.addDays(QZ.ymd(first),-((first.getDay()+6)%7));const m=first.getMonth();
+ $('#pt').textContent=t('m_cal')+' · '+first.toLocaleDateString(QZ.loc(),{month:'long',year:'numeric'});
+ const cells=[];for(let i=0;i<42;i++)cells.push(QZ.addDays(start,i));
+ const dn=[1,2,3,4,5,6,0].map(i=>new Date(2024,0,7+i).toLocaleDateString(QZ.loc(),{weekday:'short'}));
+ $('#view').innerHTML=`<div class="mg">${dn.map(x=>`<div class="dn">${esc(x)}</div>`).join('')}${cells.map(x=>{const B=tn.bookings.filter(b=>b.date===x&&ids.includes(b.staffId)&&QZ.LIVE(b));const rev=B.reduce((s,b)=>s+b.price,0);const ld=QZ.load(tn,ids,x,x);
+  return`<button data-day="${x}" class="${QZ.parse(x).getMonth()!==m?'out':''} ${x===QZ.today()?'td':''}"><span class="d">${QZ.parse(x).getDate()}</span>${B.length?`<span class="c">${B.length} ${esc(t('a_bookings').toLowerCase())}</span><span class="r">${money(rev)}</span><span class="lb"><i style="width:${ld}%"></i></span>`:''}</button>`}).join('')}</div>`;
+ $('#view').onclick=e=>{const b=e.target.closest('[data-day]');if(b){UI.calDate=b.dataset.day;UI.calMode='day';render()}};
+}
+
+/* ---------- online booking: link, QR, texts, live preview ---------- */
+function online(){
+ const s=tn.settings,pid=s.publicId,url=QZ.publicUrl(pid),qr=QZ.qr(url),name=s.name||QZ.shopTitle(acc,tn);
+ const st=QZ.onlineStatus(tn,acc),g=QZ.gate(tn,acc);
+ setTop(t('m_online'),`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${I('ext',16)}Открыть клиентскую страницу</a>`);
+ const bio=`${name} — онлайн-запись 24/7 → ${url}`;
+ const wa=`Здравствуйте! Теперь в ${name} можно записаться онлайн, без звонков: выберите мастера и удобное время по ссылке ${url}`;
+ const ms=tn.staff.filter(m=>m.active);
+ $('#view').innerHTML=`<div class="ol"><div style="display:grid;gap:16px">
+ ${pubCard()}
+ <div class="card pn"><h3>Ваша персональная ссылка<span class="badge ${st.bookingAvailable?'ok':'err'}"><span class="dot"></span>${st.bookingAvailable?'Запись открыта':'Запись закрыта'}</span></h3>
+  <div class="lnk">${I('link',18)}<span style="flex:1">${esc(url)}</span></div>
+  <p class="mut sm" style="margin-top:8px">Публичный ID <code>${esc(pid)}</code> — постоянный: ссылка и QR-код не меняются при изменении названия, адреса, мастеров и услуг.</p>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" data-copy="${esc(url)}">${I('copy',16)}Копировать ссылку</button><button class="btn" id="shr">${I('share',16)}Поделиться ссылкой</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${I('ext',16)}Открыть страницу</a></div>
+  <div style="display:grid;gap:8px;margin-top:16px">${QZ.mode==='demo'?`<div class="note">${I('shield',16)}<span>${esc(t('o_demo_warn'))}</span></div>`:''}${/claude\.ai\/artifact/.test(url)?`<div class="note info">${I('link',16)}<span>${esc(t('o_share_warn'))}</span></div>`:''}</div></div>
+ <div class="card pn"><h3>QR-код</h3><div class="qrw"><div style="text-align:center"><b style="display:block;margin-bottom:8px">${esc(name)}</b><div class="qr">${qr.svg}</div><p class="mut sm" style="margin-top:8px">Отсканируйте для записи</p></div>
+  <div style="display:grid;gap:8px;flex:1;min-width:200px">${dlOK?`<button class="btn" id="qpng">${I('dl',16)}Скачать QR-код (PNG)</button>`:''}<button class="btn" id="qprint">${I('print',16)}Распечатать QR-код</button>${dlOK?`<button class="btn ghost" id="qsvg">${I('dl',16)}SVG для типографии</button>`:`<button class="btn ghost" data-copy="${esc(qr.svg)}">${I('copy',16)}Скопировать SVG</button>`}
+  <p class="mut sm">Для печати — плакат A5 с названием, QR-кодом и ссылкой.</p></div></div></div>
+ ${ms.length?`<div class="card pn"><h3>Ссылки на мастеров</h3><p class="mut sm" style="margin:-6px 0 10px">Клиент сразу попадает к выбранному мастеру.</p>${ms.map(m=>{const u=QZ.masterUrl(pid,m.id);return`<div class="rw"><img class="ava" src="${QZ.photo(m)}" width="32" height="32" alt=""><div class="tx"><b>${esc(m.name)}</b><span style="font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere">${esc(u)}</span></div><button class="btn sm" data-copy="${esc(u)}">${I('copy',14)}</button></div>`}).join('')}</div>`:''}
+ <div class="card pn"><h3>${esc(t('o_texts'))}</h3><div class="txt"><span class="mut sm" style="font-weight:650">${esc(t('o_bio'))}</span><div>${esc(bio)}</div><button class="btn sm" data-copy="${esc(bio)}" style="justify-self:start">${I('copy',15)}${esc(t('a_copy'))}</button></div>
+  <div class="txt"><span class="mut sm" style="font-weight:650">${esc(t('o_wa'))}</span><div>${esc(wa)}</div><button class="btn sm" data-copy="${esc(wa)}" style="justify-self:start">${I('copy',15)}${esc(t('a_copy'))}</button></div></div>
+ <details class="card pn"><summary style="cursor:pointer;font-weight:700">Статусы для разработчика (GET /api/v1/admin/online-booking)</summary><pre id="apiJson" style="margin-top:12px">${esc(JSON.stringify(st,null,2))}</pre></details></div>
+ <div class="card pn"><h3>${esc(t('o_preview'))}</h3><div class="phone"><iframe src="book.html#${esc(pid)}" title="${esc(t('o_preview'))}" loading="lazy"></iframe></div></div></div>`;
+ if(QZ.mode==='supabase'&&QZ.account.onlineStatus)QZ.account.onlineStatus(tn).then(x=>{const el=$('#apiJson');if(el&&x)el.textContent=JSON.stringify(x,null,2)}).catch(()=>{});
+ $('#view').onclick=async e=>{const c=e.target.closest('[data-copy]');if(c){QZ.copy(c.dataset.copy);return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pubBtn'||b.id==='unpubBtn'){await pubAction(b.id==='pubBtn');return}
+  if(b.id==='shr')QZ.share(url,name);
+  if(b.id==='qsvg')await QZ.download('qezek-qr-'+pid+'.svg',qr.svg);
+  if(b.id==='qpng'){const blob=await QZ.qrPng(qr);await QZ.download('qezek-qr-'+pid+'.png',blob)}
+  if(b.id==='qprint'){const blob=await QZ.qrPoster(qr,{name,url});printBlob(blob,'qezek-qr-'+pid+'-print.png')}};
+}
+/* print where the browser allows it; in the claude.ai sandbox printing is blocked, so the A5 poster is saved instead */
+async function printBlob(blob,filename){
+ if(!QZ.inSandbox){const u=URL.createObjectURL(blob);const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);
+  f.contentDocument.write(`<html><head><style>@page{size:A5;margin:0}body{margin:0}img{width:100%;height:auto}</style></head><body><img src="${u}" onload="setTimeout(()=>{print()},100)"></body></html>`);f.contentDocument.close();setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},60000);return}
+ if(dlOK){if(await QZ.download(filename,blob))QZ.toast('Плакат для печати сохранён (PNG, A5)');return}
+ QZ.modal(`<h3>Печать недоступна в этом окне</h3><p class="mut">Браузер внутри claude.ai блокирует печать и скачивание. Откройте панель на своём домене, чтобы распечатать QR-код.</p><div class="acts"><button class="btn pri" data-close>${esc(t('a_close'))}</button></div>`)}
+
+/* ---------- staff ---------- */
+function staff(){
+ setTop(t('m_staff'),`<button class="btn pri" id="ad">${I('plus',16)}${esc(t('a_add_staff'))}</button>`);$('#ad').onclick=()=>staffModal(null);
+ const wk=[QZ.addDays(QZ.today(),-6),QZ.today()];
+ $('#view').innerHTML=tn.staff.length?`<div class="sg stagger">${tn.staff.map(m=>{const n=tn.bookings.filter(b=>b.staffId===m.id&&b.date>=QZ.today()&&QZ.LIVE(b)).length;const ld=QZ.load(tn,[m.id],wk[0],wk[1]);return`<button class="card sc" data-id="${esc(m.id)}"><img src="${QZ.photo(m)}" alt="${esc(m.name)}"><div class="nm"><div><b>${esc(m.name)}</b><div class="mut sm">${esc(m.role)}</div></div>${m.active?`<span class="badge ok">${esc(t('f_active'))}</span>`:`<span class="badge">${esc(t('a_off'))}</span>`}</div><div class="mt"><div class="mut sm" style="display:flex;justify-content:space-between"><span>${esc(t('a_load'))} · ${esc(t('a_7d'))}</span><b style="color:var(--ink)">${ld}%</b></div><div style="height:5px;border-radius:3px;background:var(--card2);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${ld}%;background:var(--acc)"></i></div><div class="mut sm" style="margin-top:8px">${m.services.length} ${esc(t('m_services').toLowerCase())} · ${n} ${esc(t('a_bookings').toLowerCase())}</div></div></button>`}).join('')}</div>`:`<div class="empty">${esc(t('a_none'))}</div>`;
+ $('#view').onclick=e=>{const c=e.target.closest('.sc');if(c)staffModal(tn.staff.find(m=>m.id===c.dataset.id))};
+}
+function staffModal(m){const isNew=!m;const d=m?JSON.parse(JSON.stringify(m)):{id:'m_'+QZ.uid(),name:'',role:'',bio:'',phone:'',color:['#C4F36B','#7AA7FF','#FFB86B','#E58BFF','#6BE3D4','#FF8A8A'][tn.staff.length%6],active:true,photo:'',services:tn.services.map(s=>s.id),schedule:[0,1,2,3,4,5,6].map(i=>({on:i!==0,from:tn.settings.open,to:tn.settings.close,bf:'',bt:''})),off:[]};
+ QZ.modal(`<h3>${esc(isNew?t('a_add_staff'):d.name)}</h3>
+ <div class="ph-up"><img class="ava" id="pi" src="${QZ.photo(d)}" width="76" height="76" alt=""><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm">${I('plus',15)}${esc(t('a_upload'))}<input type="file" accept="image/*" id="pf" hidden></label>${d.photo?`<button class="btn sm ghost" id="pr">${esc(t('a_delete'))}</button>`:''}</div></div>
+ <div class="g2"><label class="fld"><span>${esc(t('f_name'))}</span><input class="in" name="name" value="${esc(d.name)}"></label><label class="fld"><span>${esc(t('f_role'))}</span><input class="in" name="role" value="${esc(d.role)}"></label></div>
+ <label class="fld"><span>${esc(t('b_more'))}</span><input class="in" name="bio" value="${esc(d.bio||'')}" maxlength="120" placeholder="Fade, бороды, 7 лет опыта"></label>
+ <div class="g2"><label class="fld"><span>${esc(t('f_phone'))}</span><input class="in" name="phone" type="tel" value="${esc(d.phone?QZ.fmtPhone(d.phone):'')}"></label><label class="fld"><span>${esc(t('f_color'))}</span><input class="in" name="color" type="color" value="${esc(d.color)}" style="padding:4px"></label></div>
+ <label class="chkl"><input type="checkbox" class="sw" name="active" ${d.active?'checked':''}>${esc(t('f_active'))}</label>
+ <div class="fld"><span>${esc(t('m_services'))}</span><div class="svl">${tn.services.map(s=>`<label><input type="checkbox" value="${esc(s.id)}" ${d.services.includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')||`<span class="mut sm">${esc(t('a_none'))}</span>`}</div></div>
+ <p id="merr" style="color:var(--red);font-size:13px"></p>
+ <div class="acts">${isNew?'':`<button class="btn danger" id="del" style="margin-right:auto">${esc(t('a_delete'))}</button>`}<button class="btn" data-close>${esc(t('a_close'))}</button><button class="btn pri" id="sv">${esc(t('a_save'))}</button></div>`,(el,close)=>{
+  const g=n=>el.querySelector(`[name=${n}]`);
+  el.querySelector('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{d.photo=await QZ.resizeImage(f);el.querySelector('#pi').src=d.photo}catch(err){QZ.toast('Не удалось открыть изображение')}};
+  const pr=el.querySelector('#pr');pr&&(pr.onclick=()=>{d.photo='';el.querySelector('#pi').src=QZ.avatar(d.id+d.name)});
+  el.querySelector('#sv').onclick=()=>{d.name=g('name').value.trim();if(!d.name){el.querySelector('#merr').textContent=t('b_err_name');return}
+   d.role=g('role').value.trim();d.bio=g('bio').value.trim();d.phone=QZ.normPhone(g('phone').value);d.color=g('color').value;d.active=g('active').checked;d.services=[...el.querySelectorAll('.svl input:checked')].map(x=>x.value);
+   const i=tn.staff.findIndex(x=>x.id===d.id);if(i<0)tn.staff.push(d);else tn.staff[i]=d;QZ.sync.staff(tn,d);close();QZ.toast(t('a_saved'));render()};
+  const del=el.querySelector('#del');del&&(del.onclick=()=>{if(del.dataset.sure){tn.staff=tn.staff.filter(x=>x.id!==d.id);QZ.sync.removeStaff(tn,d.id);close();QZ.toast(t('a_deleted'));render()}else{del.dataset.sure=1;del.textContent=t('a_delete')+'?'}});
+ })}
+
+/* ---------- services ---------- */
+function services(){
+ setTop(t('m_services'),`<button class="btn pri" id="ad">${I('plus',16)}${esc(t('a_add_service'))}</button>`);$('#ad').onclick=()=>serviceModal(null);
+ const cats=[...new Set(tn.services.map(s=>s.cat||''))];
+ $('#view').innerHTML=tn.services.length?`<div class="card" style="padding:4px 8px"><table class="stack"><thead><tr><th>${esc(t('f_name'))}</th><th>${esc(t('f_cat'))}</th><th>${esc(t('f_dur'))}</th><th>${esc(t('f_price'))}</th><th>${esc(t('m_staff'))}</th><th>${esc(t('f_online'))}</th></tr></thead><tbody>${cats.flatMap(c=>tn.services.filter(s=>(s.cat||'')===c)).map(s=>`<tr class="click" data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b>${s.desc?`<div class="mut sm" style="max-width:420px">${esc(s.desc)}</div>`:''}</td><td>${esc(s.cat)}</td><td class="n">${s.dur}</td><td class="n">${money(s.price)}</td><td class="n">${tn.staff.filter(m=>m.services.includes(s.id)).length}</td><td>${s.online?`<span class="badge ok">${I('check',12)}</span>`:`<span class="badge">—</span>`}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${esc(t('a_none'))}</div>`;
+ $('#view').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)serviceModal(tn.services.find(s=>s.id===r.dataset.id))};
+}
+function serviceModal(s){const isNew=!s;const d=s?{...s}:{id:'s_'+QZ.uid(),name:'',cat:'',desc:'',dur:30,price:5000,online:true};const cats=[...new Set(tn.services.map(x=>x.cat).filter(Boolean))];
+ QZ.modal(`<h3>${esc(isNew?t('a_add_service'):d.name)}</h3><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <label class="fld"><span>${esc(t('f_name'))}</span><input class="in" name="name" value="${esc(d.name)}"></label>
+ <label class="fld"><span>${esc(t('f_cat'))}</span><input class="in" name="cat" list="cats" value="${esc(d.cat)}"></label>
+ <label class="fld"><span>${esc(t('a_desc'))}</span><textarea class="in" name="desc" rows="2" maxlength="240">${esc(d.desc||'')}</textarea></label>
+ <div class="g2"><label class="fld"><span>${esc(t('f_dur'))}</span><input class="in" name="dur" type="number" min="5" step="5" value="${d.dur}"></label><label class="fld"><span>${esc(t('f_price'))}</span><input class="in" name="price" type="number" min="0" step="500" value="${d.price}"></label></div>
+ <label class="chkl"><input type="checkbox" class="sw" name="online" ${d.online?'checked':''}>${esc(t('f_online'))}</label>
+ <p id="merr" style="color:var(--red);font-size:13px"></p>
+ <div class="acts">${isNew?'':`<button class="btn danger" id="del" style="margin-right:auto">${esc(t('a_delete'))}</button>`}<button class="btn" data-close>${esc(t('a_close'))}</button><button class="btn pri" id="sv">${esc(t('a_save'))}</button></div>`,(el,close)=>{
+  const g=n=>el.querySelector(`[name=${n}]`);
+  el.querySelector('#sv').onclick=()=>{d.name=g('name').value.trim();if(!d.name){el.querySelector('#merr').textContent=t('b_err_name');return}d.cat=g('cat').value.trim();d.desc=g('desc').value.trim();d.dur=Math.max(5,+g('dur').value||30);d.price=Math.max(0,+g('price').value||0);d.online=g('online').checked;
+   const i=tn.services.findIndex(x=>x.id===d.id);if(i<0){tn.services.push(d);tn.staff.forEach(m=>m.services.push(d.id))}else tn.services[i]=d;QZ.sync.service(tn,d);close();QZ.toast(t('a_saved'));render()};
+  const del=el.querySelector('#del');del&&(del.onclick=()=>{if(del.dataset.sure){tn.services=tn.services.filter(x=>x.id!==d.id);tn.staff.forEach(m=>m.services=m.services.filter(x=>x!==d.id));QZ.sync.removeService(tn,d.id);close();QZ.toast(t('a_deleted'));render()}else{del.dataset.sure=1;del.textContent=t('a_delete')+'?'}});
+ })}
+
+/* ---------- clients ---------- */
+function clientStats(){const st={};for(const c of tn.clients)st[c.id]={visits:0,spent:0,last:'',n:0};for(const b of tn.bookings){const s=st[b.clientId];if(!s)continue;s.n++;if(b.status==='done'){s.visits++;s.spent+=b.price;if(b.date>s.last)s.last=b.date}}return st}
+function clients(){
+ const st=clientStats();const csv=()=>'﻿'+['Имя;Телефон;Визитов;Потратил, ₸;Последний визит'].concat(tn.clients.map(c=>[c.name,c.phone?'+'+c.phone:'',st[c.id].visits,st[c.id].spent,st[c.id].last].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';'))).join('\n');
+ setTop(t('m_clients'),`<button class="btn" id="csv">${I(dlOK?'dl':'copy',16)}${dlOK?'CSV':esc(t('a_export'))}</button>${role()==='master'?'':`<button class="btn pri" id="ad">${I('plus',16)}${esc(t('a_add_client'))}</button>`}`);
+ const ad=$('#ad');ad&&(ad.onclick=()=>clientModal(null));
+ $('#csv').onclick=()=>dlOK?QZ.download('qezek-clients-'+QZ.today()+'.csv',csv()):QZ.copy(csv());
+ const tot=Object.values(st);const rep=tot.filter(x=>x.visits>1).length,act=tot.filter(x=>x.visits>0).length;
+ $('#view').innerHTML=`<div class="kp" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px"><div><span>${esc(t('a_clients_n'))}</span><b>${tn.clients.length}</b></div><div><span>${esc(t('a_repeat'))}</span><b>${act?Math.round(rep/act*100):0}%</b><small>${rep} ${esc(t('a_repeat_s'))}</small></div><div><span>${esc(t('a_spent'))}</span><b>${money(tot.reduce((s,x)=>s+x.spent,0))}</b></div></div>
+ <input class="in" id="cq" placeholder="${esc(t('a_search'))}" value="${esc(UI.cq)}" style="max-width:420px;margin-bottom:14px"><div class="card" style="padding:4px 8px"><table class="stack"><thead><tr><th>${esc(t('f_client'))}</th><th>${esc(t('f_phone'))}</th><th>${esc(t('a_visits'))}</th><th>${esc(t('a_spent'))}</th><th>${esc(t('a_last'))}</th></tr></thead><tbody id="cb"></tbody></table></div>`;
+ const draw=()=>{const q=UI.cq.trim().toLowerCase(),qd=q.replace(/\D/g,'');const rows=tn.clients.filter(c=>!q||c.name.toLowerCase().includes(q)||(qd&&c.phone.includes(qd))).sort((a,b)=>st[b.id].spent-st[a.id].spent);
+  $('#cb').innerHTML=rows.length?rows.map(c=>`<tr class="click" data-id="${esc(c.id)}"><td><b>${esc(c.name)}</b>${st[c.id].visits>1?` <span class="badge ok" style="margin-left:4px">${st[c.id].visits}×</span>`:''}</td><td class="n">${esc(QZ.fmtPhone(c.phone))}</td><td class="n">${st[c.id].visits}</td><td class="n">${money(st[c.id].spent)}</td><td>${st[c.id].last?esc(QZ.fmtDate(st[c.id].last,{day:'numeric',month:'short',year:'numeric'})):''}</td></tr>`).join(''):`<tr><td colspan="5" class="mut">${esc(t('a_none'))}</td></tr>`};
+ draw();$('#cq').oninput=e=>{UI.cq=e.target.value;draw()};
+ $('#view').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)clientModal(tn.clients.find(c=>c.id===r.dataset.id))};
+}
+function clientModal(c){const isNew=!c;const d=c?{...c}:{id:'c_'+QZ.uid(),name:'',phone:'',note:'',created:QZ.today()};
+ const hist=tn.bookings.filter(b=>b.clientId===d.id).sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start);
+ QZ.modal(`<h3>${esc(isNew?t('a_add_client'):d.name)}</h3>
+ <div class="g2"><label class="fld"><span>${esc(t('f_name'))}</span><input class="in" name="name" value="${esc(d.name)}"></label><label class="fld"><span>${esc(t('f_phone'))}</span><input class="in" name="phone" type="tel" value="${esc(d.phone?QZ.fmtPhone(d.phone):'')}"></label></div>
+ <label class="fld"><span>${esc(t('f_note'))}</span><textarea class="in" name="note" rows="2">${esc(d.note)}</textarea></label>
+ ${isNew?'':`<div class="fld"><span>${esc(t('a_history'))} · ${hist.length}</span><div style="max-height:230px;overflow:auto">${hist.map(b=>`<div class="rw"><div class="tx"><b>${esc(QZ.fmtDate(b.date,{day:'numeric',month:'short',year:'numeric'}))}, ${hm(b.start)}</b><span>${esc(sv(b.serviceId).name)} · ${esc(sf(b.staffId).name)} · ${money(b.price)}</span></div>${badge(b.status)}</div>`).join('')||`<p class="mut">${esc(t('a_none'))}</p>`}</div></div>`}
+ <p id="merr" style="color:var(--red);font-size:13px"></p>
+ <div class="acts">${isNew?'':`<button class="btn" id="bk" style="margin-right:auto">${I('plus',15)}${esc(t('a_book_client'))}</button>`}<button class="btn" data-close>${esc(t('a_close'))}</button><button class="btn pri" id="sv">${esc(t('a_save'))}</button></div>`,(el,close)=>{
+  const g=n=>el.querySelector(`[name=${n}]`);
+  el.querySelector('#sv').onclick=()=>{const err=el.querySelector('#merr');d.name=g('name').value.trim();if(!d.name){err.textContent=t('b_err_name');return}
+   if(g('phone').value&&!QZ.validPhone(g('phone').value)){err.textContent=t('b_err_phone');return}d.phone=QZ.normPhone(g('phone').value);
+   const dup=d.phone&&tn.clients.find(x=>x.id!==d.id&&x.phone===d.phone);if(dup){err.textContent=QZ.fmtPhone(d.phone)+' → '+dup.name;return}
+   d.note=g('note').value;const i=tn.clients.findIndex(x=>x.id===d.id);if(i<0)tn.clients.push(d);else tn.clients[i]=d;QZ.sync.client(tn,d);close();QZ.toast(t('a_saved'));render()};
+  const bk=el.querySelector('#bk');bk&&(bk.onclick=()=>{close();bookingModal(null,{clientId:d.id})});
+ })}
+
+/* ---------- schedules ---------- */
+function sched(){
+ setTop(t('m_sched'));
+ if(!tn.staff.length){$('#view').innerHTML=`<div class="empty"><a class="btn pri" href="#staff">${esc(t('a_add_staff'))}</a></div>`;return}
+ if(!tn.staff.some(m=>m.id===UI.schedStaff))UI.schedStaff=tn.staff[0].id;
+ const m=tn.staff.find(x=>x.id===UI.schedStaff);const d=JSON.parse(JSON.stringify({schedule:m.schedule,off:m.off||[]}));
+ const order=[1,2,3,4,5,6,0];const dn=i=>new Date(2024,0,7+i).toLocaleDateString(QZ.loc(),{weekday:'long'});
+ $('#view').innerHTML=`<div class="chips" style="margin-bottom:16px">${tn.staff.map(x=>`<button class="btn sm ${x.id===m.id?'pri':''}" data-s="${esc(x.id)}"><img class="ava" src="${QZ.photo(x)}" width="22" height="22" alt="">${esc(x.name)}</button>`).join('')}</div>
+ <div class="g c2" style="margin-top:0"><div class="card pn"><h3>${esc(m.name)} · ${esc(t('m_sched'))}</h3><div class="scroll"><table class="wk"><thead><tr><th></th><th>${esc(t('a_works'))}</th><th>${esc(t('a_from'))}</th><th>${esc(t('a_to'))}</th><th>${esc(t('a_break'))}</th><th></th></tr></thead><tbody>${order.map(i=>{const s=d.schedule[i];return`<tr data-d="${i}"><td style="text-transform:capitalize;font-weight:650">${esc(dn(i))}</td><td><input type="checkbox" class="sw" data-f="on" ${s.on?'checked':''} aria-label="${esc(t('a_works'))}"></td><td><input class="in" type="time" data-f="from" value="${esc(s.from)}"></td><td><input class="in" type="time" data-f="to" value="${esc(s.to)}"></td><td><input class="in" type="time" data-f="bf" value="${esc(s.bf)}"></td><td><input class="in" type="time" data-f="bt" value="${esc(s.bt)}"></td></tr>`}).join('')}</tbody></table></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="ss">${esc(t('a_save'))}</button><button class="btn" id="sa">${esc(t('a_apply_all'))}</button></div></div>
+ <div class="card pn"><h3>${esc(t('a_daysoff'))}</h3><div style="display:flex;gap:8px"><input class="in" type="date" id="od" min="${QZ.today()}"><button class="btn" id="oa">${esc(t('a_add'))}</button></div><div class="chips" id="ol" style="margin-top:12px"></div></div></div>`;
+ const drawOff=()=>{$('#ol').innerHTML=d.off.sort().map(x=>`<span class="chip">${esc(QZ.fmtDate(x,{day:'numeric',month:'short',year:'numeric'}))}<button data-rm="${x}" aria-label="${esc(t('a_delete'))}">${I('x',14)}</button></span>`).join('')||`<span class="mut sm">${esc(t('a_none'))}</span>`};drawOff();
+ const v=$('#view');
+ v.oninput=v.onchange=e=>{const tr=e.target.closest('tr[data-d]');if(!tr)return;const s=d.schedule[tr.dataset.d];const f=e.target.dataset.f;s[f]=f==='on'?e.target.checked:e.target.value};
+ v.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){UI.schedStaff=b.dataset.s;render()}
+  else if(b.dataset.rm){d.off=d.off.filter(x=>x!==b.dataset.rm);drawOff()}
+  else if(b.id==='oa'){const x=$('#od').value;if(x&&!d.off.includes(x)){d.off.push(x);drawOff()}}
+  else if(b.id==='ss'){m.schedule=d.schedule;m.off=d.off;QZ.sync.staff(tn,m);QZ.toast(t('a_saved'));render()}
+  else if(b.id==='sa'){tn.staff.forEach(x=>{x.schedule=JSON.parse(JSON.stringify(d.schedule));QZ.sync.staff(tn,x)});m.off=d.off;QZ.sync.staff(tn,m);QZ.toast(t('a_saved'));render()}};
+}
+
+/* ---------- integrations: honest status, no fake connections ---------- */
+function integr(){
+ setTop(t('m_integr'));const ig=tn.settings.integrations,tp=tn.settings.templates;const sbm=QZ.mode==='supabase';
+ const card=(ch,logo,title,sub,steps)=>`<div class="card ic"><div class="h"><div class="lg" style="${logo}">${ch==='whatsapp'?svg('integr',22):`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5L2.5 11l6.5 2.2 2.3 6.8 3.6-4.6 5 3.8z"/><path d="M9 13.2l8-6.2"/></svg>`}</div><div style="flex:1"><b>${esc(title)}</b><div class="mut sm">${esc(sub)}</div></div><span class="badge ${sbm&&ig[ch].enabled?'info':''}">${esc(sbm&&ig[ch].enabled?'Включено · нужен воркер':t('i_not_connected'))}</span></div>
+  <label class="chkl"><input type="checkbox" class="sw" data-ch="${ch}" data-f="enabled" ${ig[ch].enabled?'checked':''}> ${esc(sbm?'Ставить уведомления в очередь на сервере':t('i_queue_test'))}</label>
+  ${sbm&&ch==='telegram'?`<label class="fld"><span>Chat ID владельца (уведомления о новых записях)</span><input class="in" data-ch="telegram" data-f="owner_chat_id" value="${esc(ig.telegram.owner_chat_id||'')}" inputmode="numeric"></label>`:''}
+  <details><summary class="mut sm" style="cursor:pointer;font-weight:650">${esc(t('i_how'))}</summary><ol class="steps" style="margin-top:10px">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></details></div>`;
+ $('#view').innerHTML=`${sbm?'':`<div class="note" style="margin-bottom:16px">${I('shield',16)}<span>Отправка сообщений сейчас не работает: её выполняет серверная функция <code>qezek-notify</code> после подключения Supabase. Здесь можно настроить тексты и посмотреть, какие сообщения будут уходить. Токены в браузере не храним.</span></div>`}
+ <div class="g c2b" style="margin-top:0">${card('whatsapp','background:color-mix(in srgb,#25D366 16%,transparent);color:#25D366',t('i_wa'),'Meta Cloud API',['Зарегистрируйте Meta Business и номер в WhatsApp Business Platform.','Создайте и отправьте на одобрение шаблоны: <code>booking_created</code>, <code>booking_reminder</code>.','Выполните <code>supabase secrets set WA_TOKEN=… WA_PHONE_NUMBER_ID=… WA_TEMPLATE_CREATED=booking_created</code>.','Разверните функцию <code>qezek-notify</code> и включите cron (SETUP.md, шаг 7).'])}
+ ${card('telegram','background:color-mix(in srgb,#2AABEE 16%,transparent);color:#2AABEE',t('i_tg'),'@BotFather',['Создайте бота в @BotFather и получите токен.','<code>supabase secrets set TG_BOT_TOKEN=… TG_WEBHOOK_SECRET=…</code>','Подключите webhook: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/setWebhook?url=…/functions/v1/qezek-notify/telegram&amp;secret_token=…</code>','Клиент нажимает /start по ссылке из подтверждения — чат привязывается к записи.'])}</div>
+ <div class="g c2b"><div class="card pn"><h3>${esc(t('i_templates'))}</h3><p class="mut sm" style="margin:-6px 0 12px">${esc(t('i_vars'))}: {name} {salon} {date} {time} {service} {master} {code} {address} {link}</p>
+  ${['created','cancelled','moved','reminder'].map(k=>`<label class="fld" style="margin-bottom:12px"><span>${esc(t('i_'+k))}</span><textarea class="in" data-tp="${k}" rows="3">${esc(tp[k])}</textarea></label>`).join('')}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="isv">${esc(t('a_save'))}</button>${sbm?'':`<button class="btn" id="itest">Тест → очередь</button>`}</div></div>
+ <div class="card pn"><h3>${esc(t('i_outbox'))}${sbm?'':`<button class="btn sm ghost" id="iclr">${esc(t('i_clear'))}</button>`}</h3><p class="mut sm" style="margin:-6px 0 12px">${esc(sbm?'Статусы из таблицы message_outbox.':t('i_outbox_s'))}</p><div class="ob">${tn.outbox.slice(0,30).map(o=>`<div class="msg"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge ${o.channel==='whatsapp'?'green':'info'}">${esc(QZ.channels[o.channel].label)}</span><span class="badge">${esc(t('i_'+o.event))}</span><span class="mut sm">${esc(QZ.fmtPhone(o.to))}</span><span class="badge ${o.status==='sent'?'ok':o.status==='failed'?'err':'warn'}" style="margin-left:auto">${esc(o.status==='demo'?'демо · не отправлено':o.status)}</span></div>${o.text?`<div>${esc(o.text)}</div>`:''}${o.error?`<div class="sm" style="color:var(--red)">${esc(o.error)}</div>`:''}${o.request?`<details><summary>HTTP request</summary><pre>${esc(JSON.stringify(o.request,null,2))}</pre></details>`:''}</div>`).join('')||`<p class="mut">${esc(t('a_none'))}</p>`}</div></div></div>`;
+ const v=$('#view');
+ v.onchange=e=>{const x=e.target;if(!x.dataset.ch)return;ig[x.dataset.ch][x.dataset.f]=x.type==='checkbox'?x.checked:x.value;QZ.sync.settings(tn);if(x.type==='checkbox'){QZ.toast(t('a_saved'));render()}};
+ v.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='isv'){v.querySelectorAll('[data-tp]').forEach(x=>tp[x.dataset.tp]=x.value);QZ.sync.settings(tn);QZ.toast(t('a_saved'))}
+  else if(b.id==='iclr'){tn.outbox=[];QZ.sync.local(tn);render()}
+  else if(b.id==='itest'){v.querySelectorAll('[data-tp]').forEach(x=>tp[x.dataset.tp]=x.value);const bk=tn.bookings.filter(x=>x.date>=QZ.today()&&QZ.LIVE(x))[0];if(!bk){QZ.toast(t('a_none'));return}
+   if(!ig.whatsapp.enabled&&!ig.telegram.enabled){ig.whatsapp.enabled=true}QZ.notify(tn,'reminder',bk);QZ.sync.local(tn);render()}};
+}
+
+/* ---------- settings ---------- */
+const ROLE_TXT={owner:['Владелец','Всё, включая тарифы, роли и удаление салона.'],admin:['Администратор','Календарь, клиенты, мастера, услуги, графики и настройки салона.'],master:['Мастер','Только свой календарь и свои клиенты; меняет статусы своих визитов.']};
+function settings(){
+ setTop(t('m_settings'));const s=tn.settings;const sbm=QZ.mode==='supabase';const own=role()==='owner';
+ const F=(k,l,type='text',extra='')=>`<label class="fld"><span>${esc(t(l))}</span><input class="in" name="${k}" type="${type}" value="${esc(s[k])}" ${extra}></label>`;
+ $('#view').innerHTML=`<form id="sf" novalidate><div class="g c2b" style="margin-top:0"><div class="card pn" style="display:grid;gap:14px"><h3>${esc(t('a_salon'))}</h3>
+ ${F('name','su_name')}
+ <label class="fld"><span>ФИО владельца</span><input class="in" name="owner" value="${esc(s.owner)}"></label>
+ <div class="fld"><span>Ссылка для записи (постоянная)</span><div class="in" style="display:flex;align-items:center;font:600 13px ui-monospace,monospace;color:var(--acc-txt);overflow-wrap:anywhere">${esc(QZ.publicUrl(s.publicId))}</div><small class="mut sm">Не меняется при изменении названия. QR-код и кнопки — в разделе «<a href="#online">Онлайн-запись</a>».</small></div>
+ <div class="g2">${F('city','a_city')}<label class="fld"><span>${esc(t('f_phone'))}</span><input class="in" name="phone" type="tel" value="${esc(s.phone?QZ.fmtPhone(s.phone):'')}"></label></div>
+ ${F('address','a_addr')}
+ <label class="fld"><span>${esc(t('a_desc'))}</span><textarea class="in" name="desc" rows="2">${esc(s.desc)}</textarea></label>
+ <div class="g2">${F('open','a_hours','time')}${F('close','a_to','time')}</div>
+ <h3 style="margin:8px 0 0">Контакты и фото</h3>
+ <div class="g2"><label class="fld"><span>WhatsApp</span><input class="in" name="whatsapp" type="tel" value="${esc(s.whatsapp?QZ.fmtPhone(s.whatsapp):'')}"></label><label class="fld"><span>Instagram</span><input class="in" name="instagram" value="${esc(s.instagram)}" placeholder="username"></label></div>
+ <label class="fld"><span>Telegram</span><input class="in" name="telegram" value="${esc(s.telegram)}" placeholder="username"></label>
+ <div id="smedia" style="display:grid;gap:14px">${mediaBlock(s)}</div></div>
+ <div class="card pn" style="display:grid;gap:14px;align-content:start"><h3>${esc(t('a_rules'))}</h3>
+ <div class="g2"><label class="fld"><span>${esc(t('a_step'))}</span><select class="in" name="step">${[15,30,60].map(x=>`<option value="${x}" ${+s.step===x?'selected':''}>${x} ${esc(t('b_min'))}</option>`).join('')}</select></label>${F('notice','a_notice','number','min="0" max="72"')}</div>
+ <div class="g2">${F('horizon','a_horizon','number','min="1" max="90"')}${F('cancelH','a_cancel_h','number','min="0" max="72"')}</div>
+ <label class="chkl"><input type="checkbox" class="sw" name="autoConfirm" ${s.autoConfirm?'checked':''}> ${esc(t('a_autoconf'))}</label>
+ <div class="g2"><label class="fld"><span>${esc(t('a_lang'))}</span><select class="in" name="lang"><option value="ru" ${s.lang==='ru'?'selected':''}>Русский</option><option value="kk" ${s.lang==='kk'?'selected':''}>Қазақша</option></select></label></div>
+ <p class="mut sm">tenant_id: <code>${esc(tn.id)}</code></p>
+ ${subCard()}</div></div>
+ <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit">${esc(t('a_save'))}</button></div></form>
+ <div class="g c2b"><div class="card pn"><h3>${esc(t('a_roles'))}</h3><div id="roles">${Object.entries(ROLE_TXT).map(([k,[n,d]])=>`<div class="rw"><span class="badge ${k==='owner'?'ok':k==='admin'?'info':''}">${esc(n)}</span><div class="tx"><span style="color:var(--ink2)">${esc(d)}</span></div></div>`).join('')}</div>
+  ${sbm?(own?`<div id="mem" style="margin-top:12px"><p class="mut sm">…</p></div><form id="addm" style="display:grid;gap:10px;margin-top:12px" novalidate><div class="g2"><input class="in" name="email" type="email" placeholder="email сотрудника" required><select class="in" name="role"><option value="admin">${esc(ROLE_TXT.admin[0])}</option><option value="master">${esc(ROLE_TXT.master[0])}</option></select></div><select class="in" name="staff"><option value="">— ${esc(t('f_master'))} —</option>${tn.staff.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button class="btn" type="submit">${I('plus',15)}${esc(t('a_add'))}</button><p class="mut sm">Сотрудник сначала регистрируется в QEZEK по своему email.</p></form>`:'')
+  :`<div class="note info" style="margin-top:12px">${I('shield',16)}<span>Роли работают с сервером: вход по email, доступ проверяется в базе через Row Level Security. В демо вы — владелец.</span></div>`}</div>
+ <div class="card pn"><h3>${esc(t('sys_mode'))}</h3><div class="rw"><span class="badge ${sbm?'ok':'warn'}"><span class="dot"></span>${esc(sbm?t('sys_mode_sb'):'Демо')}</span><div class="tx"><span style="color:var(--ink2)">${esc(sbm?QZ.cfg.supabaseUrl:t('sys_mode_demo'))}</span></div></div>
+  ${sbm?'':`<p class="mut sm" style="margin:10px 0 14px">${esc(t('sys_sb_off'))}. <a href="#system">${esc(t('m_system'))}</a></p><button class="btn danger" id="rs">${esc(t('a_reset'))}</button>`}</div></div>`;
+ const f=$('#sf');
+ const rs=$('#rs');rs&&(rs.onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){QZ.store.reset();location.hash='dash';location.reload()}else{b.dataset.sure=1;b.textContent=t('a_reset')+'?'}});
+ f.onsubmit=async e=>{e.preventDefault();const slug=s.slug;
+  if(f.phone.value&&!QZ.validPhone(f.phone.value)){QZ.toast(t('b_err_phone'));return}
+  if(f.whatsapp.value&&!QZ.validPhone(f.whatsapp.value)){QZ.toast('WhatsApp: '+t('b_err_phone'));return}
+  Object.assign(s,{owner:f.owner.value.trim(),whatsapp:QZ.normPhone(f.whatsapp.value),instagram:f.instagram.value.trim().replace(/^@/,''),telegram:f.telegram.value.trim().replace(/^@/,''),name:f.name.value.trim()||s.name,slug,city:f.city.value,phone:QZ.normPhone(f.phone.value),address:f.address.value,desc:f.desc.value,open:f.open.value||'09:00',close:f.close.value||'21:00',step:+f.step.value,notice:+f.notice.value||0,horizon:Math.min(90,+f.horizon.value||30),cancelH:+f.cancelH.value||0,autoConfirm:f.autoConfirm.checked,lang:f.lang.value});
+  QZ.sync.settings(tn);QZ.toast(t('a_saved'));render()};
+ bindMedia($('#smedia'),s,()=>{QZ.sync.settings(tn);$('#smedia').innerHTML=mediaBlock(s)});
+ if(sbm&&own){
+  const drawMem=async()=>{try{const list=await QZ.auth.members(tn.id);$('#mem').innerHTML=list.map(m=>`<div class="rw"><div class="tx"><b>${esc(m.email)}</b><span>${esc((ROLE_TXT[m.role]||[m.role])[0])}${m.staff_id?' · '+esc(sf(m.staff_id).name):''}</span></div>${m.role==='owner'?'':`<button class="btn sm ghost" data-rm="${esc(m.user_id)}">${I('x',14)}</button>`}</div>`).join('')}catch(e){$('#mem').textContent=e.message}};drawMem();
+  $('#mem').onclick=async e=>{const b=e.target.closest('[data-rm]');if(b){await QZ.auth.removeMember(tn.id,b.dataset.rm);drawMem()}};
+  $('#addm').onsubmit=async e=>{e.preventDefault();const g=e.target;try{await QZ.auth.addMember(tn.id,g.email.value,g.role.value,g.staff.value);g.reset();QZ.toast(t('a_saved'));drawMem()}catch(err){QZ.toast(err.message==='user_not_found'?'Пользователь с таким email ещё не зарегистрирован':err.message)}};
+ }
+}
+
+/* ---------- status & architecture ---------- */
+function system(){
+ setTop(t('m_system'));const sbm=QZ.mode==='supabase';
+ const F=[['Лендинг, тарифы, заявка на подключение','demo','Заявки попадают в панель суперадминистратора; с Supabase — таблица leads'],
+ ['Суперадмин: создание аккаунта после оплаты, ID, логин, временный пароль','demo','super.html. С Supabase — Edge Function qezek-admin создаёт пользователя Auth'],
+ ['Первичный вход, смена временного пароля, мастер настройки из 4 шагов','demo','Прогресс сохраняется после каждого шага, продолжение при повторном входе'],
+ ['Независимые статусы: профиль, публикация, подписка, доступ','demo','В базе: profile_status, pub_status, sub_end, access_mode'],
+ ['Условия онлайн-записи (7 проверок) и публикация','demo','В базе: booking_open() внутри функций записи'],
+ ['Режимы «только просмотр» и «заблокирован»','demo','В базе: can_write() в политиках RLS, has_role() не пускает при BLOCKED'],
+ ['Продление подписки, история оплат и доступа','demo','Таблицы payments и access_log'],
+ ['Индивидуальная страница /shop/{publicId}, ссылка и QR не меняются','demo','В базе: public_id + триггер неизменности; vercel.json — маршруты'],
+ ['QR-код: PNG, печать (A5), поделиться','partial','В claude.ai печать и системное «Поделиться» заблокированы — плакат сохраняется файлом, шаринг через WhatsApp/Telegram'],
+ ['Мультитенантность: свой аккаунт и ссылка у салона','demo','Демо: отдельный ключ хранилища на салон. Сервер: tenant_id + RLS'],
+ ['Онлайн-запись без регистрации','demo','Услуга → мастер или любой свободный → время → данные → подтверждение'],
+ ['Свободное время','demo','График, перерывы, выходные, занятость, шаг и минимум до записи'],
+ ['Отмена и перенос по защищённой ссылке','demo','128-битный токен в ссылке #m-…; на сервере — функции public_*_by_token'],
+ ['Календарь: день, неделя, месяц, перетаскивание','demo','Проверка пересечений; на сервере — EXCLUDE-ограничение'],
+ ['Дашборд: выручка, клиенты, повторные визиты, загрузка','demo','Считается из записей'],
+ ['Онлайн-запись: ссылка, QR, тексты, превью','demo','Скачивание файлов — если просмотрщик разрешает'],
+ ['Синхронизация между устройствами','backend','Supabase Realtime (уже в коде backend.js)'],
+ ['Регистрация, вход, роли владелец/админ/мастер','backend','Supabase Auth + memberships + RLS (schema.sql)'],
+ ['Защита от двойной записи на уровне БД','backend','EXCLUDE USING gist на (staff_id, время)'],
+ ['WhatsApp / Telegram: подтверждения, напоминания, уведомления владельцу','backend','Очередь message_outbox + функция qezek-notify; нужны токены Meta и бота'],
+ ['Оплата подписки (Kaspi Pay / карты)','backend','Не реализовано: нужен договор с эквайером'],
+ ['Хранение ПДн в Казахстане','backend','Ст. 12 Закона РК «О персональных данных»: база на территории РК']];
+ const B={demo:['ok','sys_demo'],backend:['warn','sys_backend']};
+ $('#view').innerHTML=`<div class="card pn" style="margin-bottom:16px"><h3>${esc(t('sys_mode'))}<span class="badge ${sbm?'ok':'warn'}"><span class="dot"></span>${esc(sbm?t('sys_mode_sb'):t('sys_sb_off'))}</span></h3><p class="mut">${sbm?'Данные читаются и пишутся в Supabase; изменения с других устройств приходят через Realtime.':'Все экраны работают на данных этого браузера. Код для Supabase уже в проекте (backend.js, supabase/schema.sql) и включается заполнением config.js на вашем хостинге. Внутри claude.ai запросы к внешним серверам заблокированы, поэтому боевую версию нужно разместить на Vercel или Netlify.'}</p></div>
+ <div class="card" style="padding:4px 8px"><table class="stack"><thead><tr><th>Функция</th><th>Статус</th><th>Комментарий</th></tr></thead><tbody>${F.map(([a,s,c])=>`<tr><td style="font-weight:650">${esc(a)}</td><td><span class="badge ${B[s][0]}">${esc(t(B[s][1]))}</span></td><td class="mut">${esc(c)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card pn" style="margin-top:16px"><h3>Архитектура</h3><div class="arch">
+  <div><b>Интерфейсы</b>index.html — лендинг и заявки<br>/shop/{publicId} (book.html) — страница барбершопа<br>admin.html — CRM барбершопа<br>super.html — суперадминистратор</div>
+  <div><b>Слой данных</b><code>QZ.sync</code> / <code>QZ.api</code> / <code>QZ.remote</code>. Демо: localStorage. Supabase: <code>backend.js</code> — те же вызовы, экраны не меняются.</div>
+  <div><b>Сервер</b>PostgreSQL + RLS по tenant_id, функции public_* для анонимной записи, Realtime, очередь сообщений → Edge Function → WhatsApp Cloud API / Telegram Bot API.</div></div></div>
+ <div class="card pn" style="margin-top:16px"><h3>API из ТЗ → реализация</h3><div class="scroll"><table><thead><tr><th>Метод</th><th>Endpoint</th><th>Где реализовано</th></tr></thead><tbody>${QZ.API.map(([m,p,d])=>`<tr><td><span class="badge">${esc(m)}</span></td><td><code>${esc(p)}</code></td><td class="mut">${esc(d)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card pn md" style="margin-top:16px" id="setup"><h3>Как подключить Supabase — пошагово</h3><p class="mut">${esc(t('b_loading'))}</p></div>
+ <div class="card pn" style="margin-top:16px"><h3>supabase/schema.sql <button class="btn sm" id="cpsql">${I('copy',15)}${esc(t('a_copy'))}</button></h3><pre id="sql" style="max-height:420px">…</pre></div>`;
+ let sqlText='';
+ fetch('supabase/schema.sql').then(r=>r.ok?r.text():Promise.reject()).then(x=>{sqlText=x;$('#sql').textContent=x}).catch(()=>{$('#sql').textContent='Файл supabase/schema.sql лежит в проекте.'});
+ fetch('SETUP.md').then(r=>r.ok?r.text():Promise.reject()).then(md=>{const el=$('#setup');if(el)el.innerHTML='<h3>Как подключить Supabase — пошагово</h3>'+mdToHtml(md.replace(/^# .*\n/,''))}).catch(()=>{const el=$('#setup');if(el)el.lastElementChild.textContent='См. файл SETUP.md в проекте.'});
+ $('#cpsql').onclick=()=>QZ.copy(sqlText||$('#sql').textContent);
+}
+function mdToHtml(md){const out=[];let list=null,code=null;
+ const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ for(const ln of md.split('\n')){
+  if(code!==null){if(ln.startsWith('```')){out.push('<pre>'+esc(code)+'</pre>');code=null}else code+=(code?'\n':'')+ln;continue}
+  if(ln.startsWith('```')){if(list){out.push(`</${list}>`);list=null}code='';continue}
+  const m=ln.match(/^(\d+)\.\s+(.*)/),u=ln.match(/^[-*]\s+(.*)/);
+  if(m||u){const tg=m?'ol':'ul';if(list!==tg){if(list)out.push(`</${list}>`);out.push(`<${tg}>`);list=tg}out.push('<li>'+inl((m||u)[m?2:1])+'</li>');continue}
+  if(list&&ln.trim()===''){out.push(`</${list}>`);list=null;continue}
+  if(ln.startsWith('### '))out.push('<h3>'+inl(ln.slice(4))+'</h3>');else if(ln.startsWith('## '))out.push('<h2>'+inl(ln.slice(3))+'</h2>');else if(ln.trim())out.push('<p>'+inl(ln)+'</p>')}
+ if(list)out.push(`</${list}>`);return out.join('')}
+
+/* ---------- banners, publication, subscription ---------- */
+function banners(){if(!acc)return'';const out=[];const g=QZ.gate(tn,acc);const left=QZ.daysLeft(acc);
+ if(QZ.subStatus(acc)==='EXPIRED')out.push(['err','Подписка истекла '+QZ.fmtDate(acc.subEnd,{day:'numeric',month:'long'})+'. Онлайн-запись для клиентов закрыта. Для продления свяжитесь с QEZEK.']);
+ else if(left<=5)out.push(['warn','Подписка заканчивается через '+left+' дн. ('+QZ.fmtDate(acc.subEnd,{day:'numeric',month:'long'})+').']);
+ if(acc.pub!=='PUBLISHED')out.push(['info','Барбершоп не опубликован: клиенты пока не могут записаться. <a href="#online">Опубликовать</a>']);
+ else if(!g.ok)out.push(['warn','Онлайн-запись закрыта: '+g.items.filter(x=>!x.ok).map(x=>x.l.toLowerCase()).join(', ')+'.']);
+ return out.map(([c,h])=>`<div class="note ${c==='info'?'info':''}" style="margin-bottom:12px;${c==='err'?'border-color:color-mix(in srgb,var(--red) 30%,transparent);background:color-mix(in srgb,var(--red) 8%,transparent)':''}">${I('shield',16)}<span>${h}</span></div>`).join('')}
+function checklist(items){return`<div class="check">${items.map(x=>`<a class="${x.ok?'ok':''}" ${x.k==='staff'?'href="#staff"':x.k==='services'?'href="#services"':x.k==='schedule'?'href="#sched"':['name','owner','city','address','phone'].includes(x.k)?'href="#settings"':''}><i>${x.ok?I('check',14):''}</i>${esc(x.l)}</a>`).join('')}</div>`}
+function pubCard(){if(!acc)return'';const g=QZ.gate(tn,acc);const pc=QZ.publishChecks(tn,acc);const ready=pc.every(x=>x.ok);const pub=acc.pub==='PUBLISHED';
+ return`<div class="card pn"><h3>Статус страницы<span class="badge ${pub?'ok':''}"><span class="dot"></span>${pub?'Опубликована':'Черновик · DRAFT'}</span></h3>
+ <p class="mut" style="margin:-6px 0 14px">${pub?(g.ok?'Клиенты видят страницу и могут записываться.':'Клиенты видят страницу, но запись закрыта — см. условия ниже.'):(ready?'Все условия выполнены: опубликуйте страницу.':'Кнопка «Опубликовать» станет доступна, когда выполнятся все условия.')}</p>
+ ${checklist((pub?g.items:pc).map(x=>({...x,k:x.k==='profile'?'name':x.k})))}
+ <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">${pub?`<button class="btn" id="unpubBtn">Снять с публикации</button>`:`<button class="btn pri" id="pubBtn" ${ready&&!ro()?'':'disabled'}>${I('check',16)}Опубликовать</button>`}</div>
+ ${acc.publishedAt&&pub?`<p class="mut sm" style="margin-top:10px">Опубликован ${esc(new Date(acc.publishedAt).toLocaleString(QZ.loc()))}</p>`:''}</div>`}
+async function pubAction(on){if(ro()){QZ.toast('Режим «только просмотр»');return}
+ try{acc=on?await QZ.account.publish(tn):await QZ.account.unpublish(tn);QZ.toast(on?'Барбершоп опубликован':'Снят с публикации');render()}
+ catch(e){QZ.toast(e.message.startsWith('incomplete:')?'Не заполнено: '+e.message.slice(11):e.message)}}
+function subCard(){if(!acc)return'';const st=QZ.subStatus(acc);const last=(acc.payments||[])[0];
+ return`<div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px"><b style="font-size:15px">Подписка</b>
+ <div class="rw" style="padding:4px 0;border:0"><span class="badge ${st==='ACTIVE'?'ok':'err'}"><span class="dot"></span>${st==='ACTIVE'?'Активна':'Истекла'}</span><div class="tx"><span style="color:var(--ink2)">${esc(QZ.fmtDate(acc.subStart,{day:'numeric',month:'short',year:'numeric'}))} — ${esc(QZ.fmtDate(acc.subEnd,{day:'numeric',month:'short',year:'numeric'}))}${st==='ACTIVE'?' · осталось '+QZ.daysLeft(acc)+' дн.':''}</span></div></div>
+ ${last?`<p class="mut sm">Последняя оплата: ${money(last.amount)} · ${last.method==='cash'?'наличные':'перевод'} · ${esc(new Date(last.ts).toLocaleDateString(QZ.loc()))}</p>`:''}
+ <p class="mut sm">Продление и смена тарифа — через менеджера QEZEK.</p></div>`}
+
+/* ---------- logo & photos (profile media) ---------- */
+function mediaBlock(s){return`<div class="fld"><span>Логотип</span><div class="ph-up">${s.logo?`<img src="${esc(s.logo)}" width="64" height="64" style="border-radius:16px;object-fit:cover" alt="">`:`<div style="width:64px;height:64px;border-radius:16px;background:var(--acc);color:#101114;display:grid;place-items:center;font-weight:800;font-size:24px">${esc((s.name||'?')[0])}</div>`}
+ <label class="btn sm">${I('plus',15)}Загрузить<input type="file" accept="image/*" data-media="logo" hidden></label>${s.logo?`<button type="button" class="btn sm ghost" data-mdel="logo">${esc(t('a_delete'))}</button>`:''}</div></div>
+ <div class="fld"><span>Фотографии барбершопа · ${(s.photos||[]).length}/6</span><div style="display:flex;gap:8px;flex-wrap:wrap">${(s.photos||[]).map((u,i)=>`<div style="position:relative"><img src="${esc(u)}" style="width:96px;height:72px;object-fit:cover;border-radius:10px" alt=""><button type="button" class="btn sm ico" data-mdel="p${i}" style="position:absolute;top:4px;right:4px;width:26px;min-height:26px;padding:0" aria-label="${esc(t('a_delete'))}">${I('x',13)}</button></div>`).join('')}
+ ${(s.photos||[]).length<6?`<label class="btn" style="width:96px;height:72px;flex-direction:column;gap:2px;font-size:12px">${I('plus',18)}Фото<input type="file" accept="image/*" multiple data-media="photos" hidden></label>`:''}</div></div>`}
+function bindMedia(root,s,done){
+ root.addEventListener('change',async e=>{const x=e.target.closest('[data-media]');if(!x)return;const files=[...x.files];if(!files.length)return;
+  try{if(x.dataset.media==='logo')s.logo=await QZ.resizeImage(files[0],256,true);
+   else for(const f of files.slice(0,6-(s.photos||[]).length))(s.photos=s.photos||[]).push(await QZ.resizeImage(f,720,false));done()}catch(err){QZ.toast('Не удалось открыть изображение')}});
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;const k=b.dataset.mdel;if(k==='logo')s.logo='';else s.photos.splice(+k.slice(1),1);done()});
+}
+
+/* ---------- read-only mode: writes blocked in UI (and by RLS on the server) ---------- */
+function lockWrites(){const deny=()=>{QZ.toast('Режим «только просмотр»: изменения недоступны');load();setTimeout(render,0)};
+ for(const k of Object.keys(QZ.sync))QZ.sync[k]=deny;
+ for(const k of['create','update','cancel'])QZ.ops[k]=()=>{throw new Error('read_only')}}
+
+/* ---------- auth screens ---------- */
+function authShell(inner){document.getElementById('lay').hidden=true;document.getElementById('tabbar').hidden=true;let box=document.getElementById('auth');if(!box){box=document.createElement('div');box.id='auth';document.body.appendChild(box)}box.innerHTML=`<div class="login"><div class="card rise" style="max-width:440px">${inner}</div></div>`;scrollTo(0,0);
+ document.querySelectorAll('[data-mark]').forEach(e=>e.innerHTML=QZ.mark(+e.dataset.mark));QZ.bindChrome()}
+function loginView(msg){
+ const demo=QZ.mode==='demo'?QZ.platform.demoAccounts():[];
+ authShell(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="logo"><span data-mark="28"></span>QEZEK</span><button class="btn ghost ico sm" data-theme-toggle></button></div>
+ <div><h2 style="font-size:24px">Вход в панель барбершопа</h2><p class="mut sm" style="margin-top:6px">Логин и временный пароль выдаёт менеджер QEZEK после оплаты подписки.</p></div>
+ ${msg?`<div class="note">${I('shield',16)}<span>${esc(msg)}</span></div>`:''}
+ <form id="lf" style="display:grid;gap:12px" novalidate><label class="fld"><span>Логин</span><input class="in" name="login" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="barber_000126" required></label>
+ <label class="fld"><span>Пароль</span><input class="in" name="pw" type="password" autocomplete="current-password" required></label><p id="le" role="alert" style="color:var(--red);font-size:13px"></p><button class="btn pri">Войти</button></form>
+ ${demo.length?`<div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px"><span class="demo-pill">${I('shield',14)}Демо-доступы (только в демо-режиме)</span>${demo.map(d=>`<button class="btn sm" data-fill="${esc(d.login)}|${esc(d.password)}" style="justify-content:space-between"><span>${esc(d.name)}</span><span class="mut" style="font-family:ui-monospace,monospace;font-size:12px">${esc(d.login)}</span></button>`).join('')}<a class="btn sm ghost" href="super.html">Панель суперадминистратора →</a></div>`:''}`);
+ document.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const [l,p]=b.dataset.fill.split('|');const f=document.getElementById('lf');f.login.value=l;f.pw.value=p});
+ document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const f=e.target;const le=document.getElementById('le');le.textContent='';
+  try{await QZ.account.login(f.login.value,f.pw.value);location.reload()}
+  catch(err){le.textContent=err.message==='blocked'?'Доступ заблокирован. Обратитесь в QEZEK.':err.message==='net'?t('b_err_net'):'Неверный логин или пароль'}};
+}
+function passwordView(){
+ authShell(`<span class="logo"><span data-mark="28"></span>QEZEK</span>
+ <div><h2 style="font-size:24px">Придумайте свой пароль</h2><p class="mut sm" style="margin-top:6px">Вы вошли с временным паролем. Замените его, чтобы продолжить: ${esc(acc.login)}</p></div>
+ <form id="pf" style="display:grid;gap:12px" novalidate><label class="fld"><span>Новый пароль (минимум 8 символов)</span><input class="in" name="a" type="password" autocomplete="new-password" minlength="8"></label>
+ <label class="fld"><span>Повторите пароль</span><input class="in" name="b" type="password" autocomplete="new-password"></label><p id="pe" role="alert" style="color:var(--red);font-size:13px"></p><button class="btn pri">Сохранить и продолжить</button></form>`);
+ document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const f=e.target,pe=document.getElementById('pe');
+  if(f.a.value.length<8){pe.textContent='Минимум 8 символов';return}if(f.a.value!==f.b.value){pe.textContent='Пароли не совпадают';return}
+  try{await QZ.account.changePassword(f.a.value);location.reload()}catch(err){pe.textContent=err.message}};
+}
+
+/* ---------- first-run setup wizard: 4 steps, progress saved after each ---------- */
+const CITIES=['Астана','Алматы','Шымкент','Караганда','Актобе','Атырау','Кызылорда','Павлодар','Усть-Каменогорск','Тараз','Костанай','Актау','Туркестан','Уральск','Петропавловск','Семей'];
+function wizard(step){
+ const s=tn.settings;const T=['Настройте свой барбершоп','Контакты и фотографии','Мастера и услуги','График работы'];
+ const D=['Заполните основные сведения. Клиенты увидят их на странице онлайн-записи.','Необязательно, но так клиенту проще вас найти и выбрать.','Добавьте хотя бы одного мастера и одну услугу. Подробнее настроите потом в панели.','Часы работы применятся ко всем мастерам. Индивидуально — в разделе «Графики работы».'];
+ const F=(k,l,req,extra='')=>`<label class="fld"><span>${esc(l)}${req?' *':''}</span><input class="in" name="${k}" value="${esc(k==='phone'||k==='whatsapp'?(s[k]?QZ.fmtPhone(s[k]):''):s[k])}" ${extra}></label>`;
+ let body='';
+ if(step===1)body=`${F('name','Наименование барбершопа',1)}${F('owner','ФИО владельца',1)}<div class="g2"><label class="fld"><span>Город *</span><select class="in" name="city"><option value=""></option>${CITIES.map(c=>`<option ${s.city===c?'selected':''}>${c}</option>`).join('')}</select></label>${F('phone','Контактный телефон',1,'type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __"')}</div>${F('address','Адрес',1)}<label class="fld"><span>Описание барбершопа</span><textarea class="in" name="desc" rows="3">${esc(s.desc)}</textarea></label>`;
+ if(step===2)body=`<div class="g2">${F('whatsapp','Номер WhatsApp',0,'type="tel" inputmode="tel"')}${F('instagram','Instagram',0,'placeholder="username"')}</div>${F('telegram','Telegram',0,'placeholder="username"')}<div id="wm">${mediaBlock(s)}</div>`;
+ if(step===3){const svc=tn.services.length?tn.services:[{id:'',name:'',dur:45,price:5000}];const stf=tn.staff.length?tn.staff:[{id:'',name:'',role:'Барбер'}];
+  body=`<div class="fld"><span>Услуги *</span><div id="wsv" style="display:grid;gap:8px">${svc.map(x=>svcRow(x)).join('')}</div><button type="button" class="btn sm" id="addSv" style="justify-self:start">${I('plus',15)}Услуга</button></div>
+  <div class="fld"><span>Мастера *</span><div id="wst" style="display:grid;gap:8px">${stf.map(x=>stRow(x)).join('')}</div><button type="button" class="btn sm" id="addSt" style="justify-self:start">${I('plus',15)}Мастер</button></div>`}
+ if(step===4){const m0=tn.staff[0];const sch=m0?m0.schedule:null;const on=d=>sch?sch[d].on:d!==0;const br=sch&&sch[1]||{};
+  body=`<div class="g2"><label class="fld"><span>Открытие *</span><input class="in" type="time" name="open" value="${esc(s.open||'10:00')}"></label><label class="fld"><span>Закрытие *</span><input class="in" type="time" name="close" value="${esc(s.close||'21:00')}"></label></div>
+  <div class="fld"><span>Рабочие дни *</span><div class="chips">${[1,2,3,4,5,6,0].map(d=>`<label class="chip" style="padding:6px 12px;cursor:pointer"><input type="checkbox" name="d${d}" ${on(d)?'checked':''} style="accent-color:var(--acc)">${esc(new Date(2024,0,7+d).toLocaleDateString(QZ.loc(),{weekday:'short'}))}</label>`).join('')}</div></div>
+  <div class="g2"><label class="fld"><span>Перерыв с</span><input class="in" type="time" name="bf" value="${esc(br.bf||'')}"></label><label class="fld"><span>до</span><input class="in" type="time" name="bt" value="${esc(br.bt||'')}"></label></div>`}
+ authShell(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="logo"><span data-mark="26"></span>QEZEK</span><span class="mut sm" style="font-weight:700">${step} из 4</span></div>
+ <div style="display:flex;gap:6px">${[1,2,3,4].map(i=>`<i style="flex:1;height:3px;border-radius:2px;background:${i<=step?'var(--acc)':'var(--line)'}"></i>`).join('')}</div>
+ <div><h2 style="font-size:24px">${esc(T[step-1])}</h2><p class="mut sm" style="margin-top:6px">${esc(D[step-1])}</p></div>
+ <form id="wf" style="display:grid;gap:14px" novalidate>${body}<p id="we" role="alert" style="color:var(--red);font-size:13px"></p>
+ <div style="display:flex;gap:8px;justify-content:space-between">${step>1?`<button type="button" class="btn" id="wb">${I('chevL',16)}Назад</button>`:`<button type="button" class="btn ghost" id="wout">Выйти</button>`}<button class="btn pri">${step<4?'Продолжить':'Завершить настройку'}</button></div></form>
+ <p class="mut sm" style="text-align:center">Прогресс сохраняется — можно продолжить позже.</p>`);
+ document.querySelector('.login .card').style.maxWidth='600px';
+ const f=document.getElementById('wf'),we=document.getElementById('we');
+ if(step===2)bindMedia(document.getElementById('wm'),s,()=>{collect2();QZ.sync.settings(tn);document.getElementById('wm').innerHTML=mediaBlock(s)});
+ if(step===3){document.getElementById('addSv').onclick=()=>document.getElementById('wsv').insertAdjacentHTML('beforeend',svcRow({id:'',name:'',dur:45,price:5000}));
+  document.getElementById('addSt').onclick=()=>document.getElementById('wst').insertAdjacentHTML('beforeend',stRow({id:'',name:'',role:'Барбер'}));
+  f.addEventListener('click',e=>{const x=e.target.closest('[data-rmrow]');if(x)x.closest('.wrow').remove()})}
+ const wb=document.getElementById('wb');wb&&(wb.onclick=async()=>{if(step===1||step===2)await collect(false);wizard(step-1)});
+ const wo=document.getElementById('wout');wo&&(wo.onclick=()=>{QZ.account.logout();location.reload()});
+ function collect2(){s.whatsapp=QZ.normPhone(f.whatsapp.value);s.instagram=f.instagram.value.trim().replace(/^@/,'');s.telegram=f.telegram.value.trim().replace(/^@/,'')}
+ async function collect(strict){
+  if(step===1){const v={name:f.name.value.trim(),owner:f.owner.value.trim(),city:f.city.value,phone:f.phone.value,address:f.address.value.trim(),desc:f.desc.value.trim()};
+   if(strict){const miss=[];if(!v.name)miss.push('наименование');if(!v.owner)miss.push('ФИО владельца');if(!v.city)miss.push('город');if(!QZ.validPhone(v.phone))miss.push('телефон в формате +7');if(!v.address)miss.push('адрес');if(miss.length){we.textContent='Заполните: '+miss.join(', ');return false}}
+   Object.assign(s,{...v,phone:QZ.normPhone(v.phone)||s.phone});await QZ.sync.settings(tn);return true}
+  if(step===2){if(f.whatsapp.value&&!QZ.validPhone(f.whatsapp.value)){we.textContent='WhatsApp: '+t('b_err_phone');return false}collect2();await QZ.sync.settings(tn);return true}
+  if(step===3){const sv=[...document.querySelectorAll('#wsv .wrow')].map(r=>({id:r.dataset.id,name:r.querySelector('[name=n]').value.trim(),dur:+r.querySelector('[name=d]').value,price:+r.querySelector('[name=p]').value})).filter(x=>x.name);
+   const st=[...document.querySelectorAll('#wst .wrow')].map(r=>({id:r.dataset.id,name:r.querySelector('[name=n]').value.trim(),role:r.querySelector('[name=r]').value.trim()})).filter(x=>x.name);
+   if(!sv.length||!st.length){we.textContent='Нужна хотя бы одна услуга и один мастер';return false}
+   if(sv.some(x=>!(x.dur>=5)||!(x.price>=0))){we.textContent='Проверьте длительность (от 5 мин) и цену услуг';return false}
+   const keepSv=new Set(sv.map(x=>x.id).filter(Boolean)),keepSt=new Set(st.map(x=>x.id).filter(Boolean));
+   for(const old of tn.services.filter(x=>!keepSv.has(x.id))){tn.services=tn.services.filter(x=>x.id!==old.id);tn.staff.forEach(m=>m.services=m.services.filter(i=>i!==old.id));await QZ.sync.removeService(tn,old.id)}
+   for(const old of tn.staff.filter(x=>!keepSt.has(x.id))){tn.staff=tn.staff.filter(x=>x.id!==old.id);await QZ.sync.removeStaff(tn,old.id)}
+   for(const x of sv){let o=tn.services.find(y=>y.id===x.id);if(!o){o={id:'s_'+QZ.uid(),cat:'',desc:'',online:true};tn.services.push(o)}Object.assign(o,{name:x.name,dur:x.dur,price:x.price});await QZ.sync.service(tn,o)}
+   for(const x of st){let o=tn.staff.find(y=>y.id===x.id);if(!o){o={id:'m_'+QZ.uid(),bio:'',phone:'',photo:'',active:true,color:['#C4F36B','#7AA7FF','#FFB86B','#E58BFF','#6BE3D4'][tn.staff.length%5],schedule:[0,1,2,3,4,5,6].map(d=>({on:d!==0,from:s.open||'10:00',to:s.close||'21:00',bf:'',bt:''})),off:[]};tn.staff.push(o)}
+    Object.assign(o,{name:x.name,role:x.role});o.services=tn.services.map(v=>v.id);await QZ.sync.staff(tn,o)}
+   return true}
+  if(step===4){const open=f.open.value,close=f.close.value;const days=[0,1,2,3,4,5,6].filter(d=>f['d'+d].checked);
+   if(!open||!close||QZ.toMin(close)<=QZ.toMin(open)){we.textContent='Проверьте часы работы';return false}if(!days.length){we.textContent='Выберите рабочие дни';return false}
+   if((f.bf.value||f.bt.value)&&!(f.bf.value&&f.bt.value&&QZ.toMin(f.bt.value)>QZ.toMin(f.bf.value))){we.textContent='Проверьте перерыв';return false}
+   s.open=open;s.close=close;await QZ.sync.settings(tn);
+   for(const m of tn.staff){m.schedule=[0,1,2,3,4,5,6].map(d=>({on:days.includes(d),from:open,to:close,bf:f.bf.value,bt:f.bt.value}));await QZ.sync.staff(tn,m)}return true}}
+ f.onsubmit=async e=>{e.preventDefault();we.textContent='';const btn=f.querySelector('.btn.pri');btn.disabled=true;let ok=false;try{ok=await collect(true);await QZ.flush()}catch(err){we.textContent=err.message}btn.disabled=false;if(!ok)return;
+  try{acc=await QZ.account.saveStep(tn.id,step);
+   if(step<4){wizard(step+1);return}
+   acc=await QZ.account.completeSetup(tn);finishView()}catch(err){we.textContent=err.message.startsWith('incomplete:')?'Не заполнено: '+err.message.slice(11):err.message}};
+}
+function svcRow(x){return`<div class="wrow" data-id="${esc(x.id)}" style="display:grid;grid-template-columns:minmax(0,1fr) 78px 96px 36px;gap:6px"><input class="in" name="n" placeholder="Мужская стрижка" value="${esc(x.name)}" aria-label="Услуга"><input class="in" name="d" type="number" min="5" step="5" value="${x.dur}" aria-label="Минут" title="минут"><input class="in" name="p" type="number" min="0" step="500" value="${x.price}" aria-label="Цена, ₸" title="₸"><button type="button" class="btn sm ico" data-rmrow aria-label="${esc(t('a_delete'))}">${I('x',14)}</button></div>`}
+function stRow(x){return`<div class="wrow" data-id="${esc(x.id)}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 36px;gap:6px"><input class="in" name="n" placeholder="Имя мастера" value="${esc(x.name)}" aria-label="Мастер"><input class="in" name="r" placeholder="Должность" value="${esc(x.role||'')}" aria-label="Должность"><button type="button" class="btn sm ico" data-rmrow aria-label="${esc(t('a_delete'))}">${I('x',14)}</button></div>`}
+function finishView(){const pc=QZ.profileChecks(tn);
+ authShell(`<span class="logo"><span data-mark="26"></span>QEZEK</span>
+ <div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:4px auto 14px;color:#101114">${I('check',30)}</div><h2 style="font-size:24px">Настройка завершена</h2><p class="mut sm" style="margin-top:6px">Опубликуйте барбершоп, чтобы клиенты могли записываться. Можно сделать это и позже в разделе «Онлайн-запись».</p></div>
+ ${checklist(pc)}<p id="fe" role="alert" style="color:var(--red);font-size:13px"></p>
+ <div style="display:grid;gap:8px"><button class="btn pri" id="fp">${I('check',16)}Опубликовать сейчас</button><button class="btn" id="fl">Позже — перейти в панель</button></div>`);
+ document.getElementById('fp').onclick=async()=>{try{await QZ.account.publish(tn);location.hash='online';location.reload()}catch(e){document.getElementById('fe').textContent=e.message.startsWith('incomplete:')?'Не заполнено: '+e.message.slice(11):e.message}};
+ document.getElementById('fl').onclick=()=>{location.hash='dash';location.reload()};
+}
+
+addEventListener('qz:lang',render);
+addEventListener('storage',()=>{if(QZ.mode!=='demo'||!acc)return;const a=QZ.account.session();if(!a||a.access!==acc.access||a.mustChange){location.reload();return}acc=a;load();render()});
+addEventListener('qz:data',()=>{load();render()});
+addEventListener('qz:remote-error',e=>QZ.toast(e.detail.message==='taken'?t('a_conflict'):'Сервер: '+e.detail.message));
+QZ.bindChrome();
+(async()=>{
+ $('#logout').onclick=async()=>{if(QZ.backend&&QZ.auth)await QZ.auth.signOut();QZ.account.logout();location.reload()};
+ if(QZ.backend){let st;try{st=await QZ.backend.boot()}catch(e){loginView(t('b_err_net'));return}
+  if(st==='login'){loginView();return}
+  if(st==='empty'){loginView('У этой учётной записи нет барбершопа. Обратитесь в QEZEK.');return}}
+ acc=QZ.account.session();
+ if(!acc){loginView();return}
+ if(acc.access==='BLOCKED'){QZ.account.logout();loginView('Доступ к барбершопу заблокирован. Обратитесь в QEZEK.');return}
+ if(acc.mustChange){passwordView();return}
+ load();
+ if(acc.profile!=='COMPLETED'){wizard(Math.min(acc.setupStep||0,3)+1);return}
+ if(ro())lockWrites();
+ route();
+})();
+}
+</script>
+</body>
+</html>

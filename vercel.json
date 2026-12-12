@@ -1,0 +1,10 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/shop/:publicId", "destination": "/book.html" },
+    { "source": "/shop/:publicId/booking", "destination": "/book.html" },
+    { "source": "/shop/:publicId/master/:masterId", "destination": "/book.html" },
+    { "source": "/admin/online-booking", "destination": "/admin.html" },
+    { "source": "/super-admin/barbershops/:id", "destination": "/super.html" }
+  ]
+}

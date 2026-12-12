@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Суперадминистратор — QEZEK</title>
+<meta name="claude:search" content="Панель суперадминистратора QEZEK: реестр барбершопов со статусами настройки, подписки и публикации, создание учётной записи после оплаты с автоматическим логином и временным паролем, карточка барбершопа с заполненными сведениями, датами входа и публикации, историей оплат и доступа, продление подписки, режимы доступа и заявки с сайта.">
+<script>if(/^\/super-admin\//.test(location.pathname))document.write('<base href="/">')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+.lay{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+aside{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;background:var(--bg)}
+aside .top{display:flex;align-items:center;justify-content:space-between;padding:4px 6px}
+aside .role{font-size:11.5px;font-weight:700;color:var(--acc-txt);background:var(--acc-soft);padding:6px 10px;border-radius:9px;display:flex;gap:6px;align-items:center}
+aside nav{display:grid;gap:1px}
+aside nav a{position:relative;display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--mut);font-weight:650;font-size:14px;min-height:38px;transition:background var(--t),color var(--t)}
+aside nav a:hover{background:var(--card);color:var(--ink)}
+aside nav a.on{background:var(--card);color:var(--ink);box-shadow:var(--sh1)}
+aside nav a.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+aside nav .cnt{margin-left:auto;font-size:11px;background:var(--amber);color:#101114;border-radius:999px;padding:0 7px;font-weight:800;line-height:18px}
+aside .bot{margin-top:auto;display:grid;gap:10px}
+@media(max-width:900px){aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}aside nav{display:flex}aside .bot{margin:0 0 0 auto;display:flex}aside .role{display:none}}
+main{padding:0 32px 64px}@media(max-width:600px){main{padding:0 14px 40px}}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 0 18px;flex-wrap:wrap}
+.tb h1{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em}.tb .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;margin-bottom:16px}
+@media(max-width:1200px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp>div{background:var(--card);padding:14px 16px}.kp span{font-size:12.5px;color:var(--mut);font-weight:600}.kp b{display:block;font-size:22px;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.reg{display:grid;gap:8px}
+.shop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;text-decoration:none;color:inherit;transition:border-color var(--t),box-shadow var(--t),transform .1s}
+.shop:hover{border-color:var(--line2);box-shadow:var(--sh2)}
+.shop .lg{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-weight:800;overflow:hidden}
+.shop .lg img{width:100%;height:100%;object-fit:cover}
+.shop b{font-size:15.5px}.shop .id{font:600 12.5px ui-monospace,SFMono-Regular,monospace;color:var(--mut);margin:2px 0 8px}
+.shop .bd{display:flex;gap:6px;flex-wrap:wrap}
+.shop .dt{text-align:right;font-size:12.5px;color:var(--mut)}
+@media(max-width:600px){.shop{grid-template-columns:44px minmax(0,1fr)}.shop .dt{grid-column:2;text-align:left}}
+.dg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.dg{grid-template-columns:minmax(0,1fr)}}
+.pn{padding:20px}.pn h3{font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kv{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(0,1.6fr);gap:0 14px;font-size:14px}
+.kv dt{color:var(--mut);padding:8px 0;border-bottom:1px solid var(--line)}.kv dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.kv dd.nf{color:var(--mut);font-style:italic}
+.kv code{font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-weight:650;color:var(--mut);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border:0}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.check{display:grid;gap:6px}.check div{display:flex;gap:10px;align-items:center;font-size:14px}.check i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center}.check .ok i{background:var(--acc);border-color:var(--acc);color:#101114}.check .no{color:var(--mut)}
+.gal{display:flex;gap:8px;flex-wrap:wrap}.gal img{width:110px;height:80px;object-fit:cover;border-radius:10px}
+.cred{display:grid;gap:8px;padding:16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.cred div{display:flex;justify-content:space-between;gap:12px;align-items:center}.cred span{color:var(--mut);font-size:13px}.cred b{font:700 16px ui-monospace,SFMono-Regular,monospace;letter-spacing:.02em}
+.tag{font:700 11px ui-monospace,monospace;color:var(--mut);background:var(--card2);border-radius:6px;padding:2px 6px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--amber) 9%,transparent);color:var(--ink2);border:1px solid color-mix(in srgb,var(--amber) 22%,transparent)}
+.note svg{color:var(--amber);margin-top:1px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:100%;max-width:420px;padding:28px;display:grid;gap:14px}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><div class="skel" style="width:420px;height:320px"></div></div></div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="backend.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const {esc,money}=QZ;const I=QZ.icon;const $=s=>document.querySelector(s);
+const app=document.getElementById('app');
+const STAGE={AWAITING_LOGIN:['Ожидает первичного входа','warn'],IN_SETUP:['Настройка не завершена','info'],COMPLETED:['Настройка завершена','ok']};
+const ACCESS={FULL_ACCESS:['Полный доступ','ok','Просмотр и редактирование'],READ_ONLY:['Только просмотр','warn','Изменения запрещены'],BLOCKED:['Заблокирован','err','Вход запрещён']};
+const METHOD={transfer:'Перевод',cash:'Наличные'};
+const LEAD={new:'Новая',contacted:'Связались',converted:'Подключён',rejected:'Отказ'};
+const fdt=x=>x?new Date(x).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const fd=x=>x?QZ.parse(x).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
+const badge=(txt,c)=>`<span class="badge ${c||''}"><span class="dot"></span>${esc(txt)}</span>`;
+const subBadge=a=>QZ.subStatus(a)==='ACTIVE'?badge('Подписка активна до '+fd(a.subEnd),QZ.daysLeft(a)<=5?'warn':'ok'):badge('Подписка истекла '+fd(a.subEnd),'err');
+const pubBadge=a=>a.pub==='PUBLISHED'?badge('Опубликован','ok'):badge('Черновик','');
+let rows=[],leads=[],UI={f:'all',q:''};
+async function refresh(){rows=await QZ.platform.list();leads=await QZ.platform.leads()}
+
+/* ---------- shell ---------- */
+function shell(view,title,acts,body){
+ const nl=leads.filter(l=>l.status==='new').length;
+ app.innerHTML=`<div class="lay"><aside><div class="top"><a class="logo" href="#shops"><span data-mark="26"></span>QEZEK</a><button class="btn ghost ico sm" data-theme-toggle></button></div>
+ <div class="role">${I('shield',14)}Суперадминистратор</div>
+ <nav><a href="#shops" class="${view==='shops'?'on':''}">${I('users',18)}Барбершопы</a><a href="#leads" class="${view==='leads'?'on':''}">${I('link',18)}Заявки${nl?`<span class="cnt">${nl}</span>`:''}</a></nav>
+ <div class="bot">${QZ.mode==='demo'?`<span class="demo-pill">${I('shield',14)}Демо: данные в этом браузере</span>`:''}<button class="btn sm ghost" id="out">Выйти</button></div></aside>
+ <main><div class="tb"><h1>${title}</h1><div class="acts">${acts||''}</div></div><div id="view" class="rise">${body}</div></main></div>`;
+ app.querySelectorAll('[data-mark]').forEach(e=>e.innerHTML=QZ.mark(+e.dataset.mark));QZ.bindChrome();
+ $('#out').onclick=()=>{QZ.platform.superLogout();location.hash='';location.reload()};
+}
+
+/* ---------- registry ---------- */
+function registry(){
+ const mon=QZ.today().slice(0,7);
+ const pay=rows.flatMap(r=>r.acc.payments||[]).filter(p=>p.ts.slice(0,7)===mon).reduce((s,p)=>s+p.amount,0);
+ const k=[['Барбершопов',rows.length],['Подписка активна',rows.filter(r=>QZ.subStatus(r.acc)==='ACTIVE').length],['Опубликовано',rows.filter(r=>r.acc.pub==='PUBLISHED').length],['Ожидают входа',rows.filter(r=>QZ.stage(r.acc)==='AWAITING_LOGIN').length],['Истекают за 7 дней',rows.filter(r=>QZ.subStatus(r.acc)==='ACTIVE'&&QZ.daysLeft(r.acc)<=7).length],['Оплаты за месяц',money(pay)]];
+ const F=[['all','Все'],['AWAITING_LOGIN','Ожидают входа'],['IN_SETUP','Настройка'],['COMPLETED','Настроены'],['PUBLISHED','Опубликованы'],['EXPIRED','Подписка истекла']];
+ const list=rows.filter(r=>{const a=r.acc,f=UI.f;if(f==='PUBLISHED'&&a.pub!=='PUBLISHED')return false;if(f==='EXPIRED'&&QZ.subStatus(a)!=='EXPIRED')return false;if(['AWAITING_LOGIN','IN_SETUP','COMPLETED'].includes(f)&&QZ.stage(a)!==f)return false;
+  const q=UI.q.trim().toLowerCase();return!q||[a.num,a.login,r.t.settings.name,r.t.settings.city,r.t.settings.owner].join(' ').toLowerCase().includes(q)});
+ shell('shops','Реестр барбершопов',`<button class="btn pri" id="add">${I('plus',16)}Добавить барбершоп</button>`,
+ `<div class="kp stagger">${k.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
+ <div class="bar"><div class="seg" id="flt" style="flex-wrap:wrap">${F.map(([v,l])=>`<button data-f="${v}" class="${UI.f===v?'on':''}">${esc(l)}</button>`).join('')}</div><input class="in" id="q" placeholder="ID, логин, название, город" value="${esc(UI.q)}" style="max-width:300px;min-height:40px"></div>
+ <div class="reg stagger">${list.map(r=>{const a=r.acc,s=r.t.settings;const g=QZ.gate(r.t,a);const st=STAGE[QZ.stage(a)];
+  return`<a class="card shop" href="#shop-${esc(a.num)}"><div class="lg">${s.logo?`<img src="${esc(s.logo)}" alt="">`:esc((s.name||'№')[0])}</div>
+  <div><b>${esc(QZ.shopTitle(a,r.t))}</b><div class="id">ID: ${esc(a.num)} · ${esc(a.login)} · /shop/${esc(s.publicId)}${s.city?' · '+esc(s.city):''}</div>
+  <div class="bd">${badge(st[0],st[1])}${subBadge(a)}${pubBadge(a)}${a.access!=='FULL_ACCESS'?badge(ACCESS[a.access][0],ACCESS[a.access][1]):''}${a.pub==='PUBLISHED'&&!g.ok?badge('Запись закрыта','err'):''}</div></div>
+  <div class="dt">Создан ${fd(a.createdAt.slice(0,10))}<br>${a.lastLoginAt?'Вход '+fdt(a.lastLoginAt):'Не входил'}</div></a>`}).join('')||`<div class="empty">Ничего не найдено</div>`}</div>`);
+ $('#add').onclick=()=>createModal();
+ $('#flt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){UI.f=b.dataset.f;registry()}};
+ $('#q').oninput=e=>{UI.q=e.target.value;const p=e.target.selectionStart;registry();const q=$('#q');q.focus();q.setSelectionRange(p,p)};
+}
+
+/* ---------- create account (RQ.BB.02.01–02) ---------- */
+function createModal(pre={}){
+ QZ.modal(`<h3>Добавить барбершоп</h3><p class="mut sm" style="margin-top:-8px">Создание учётной записи и активация подписки. Наименование, адрес и ФИО владельца заполнит администратор барбершопа.</p>
+ <div class="g2"><label class="fld"><span>Сумма оплаты, ₸ *</span><input class="in" name="amount" type="number" min="0" step="10" value="${esc(pre.amount||'')}" inputmode="numeric"></label>
+ <div class="fld"><span>Способ оплаты *</span><div class="seg" id="pm" style="display:flex"><button type="button" data-m="transfer" class="on" style="flex:1">Перевод</button><button type="button" data-m="cash" style="flex:1">Наличные</button></div></div></div>
+ <div class="g2"><label class="fld"><span>Период подписки *</span><select class="in" name="months"><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
+ <label class="fld"><span>Дата начала подписки</span><input class="in" name="start" type="date" value="${QZ.today()}"></label></div>
+ <label class="fld"><span>Комментарий</span><textarea class="in" name="comment" rows="2">${esc(pre.comment||'')}</textarea></label>
+ <p id="ce" role="alert" style="color:var(--red);font-size:13px"></p>
+ ${QZ.mode==='demo'?`<p class="mut sm">Демо-режим: учётная запись создаётся в этом браузере.</p>`:''}
+ <div class="acts"><button class="btn" data-close>Отмена</button><button class="btn pri" id="cs">Создать учётную запись</button></div>`,(m,close)=>{
+  let method='transfer';m.querySelector('#pm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;method=b.dataset.m;m.querySelectorAll('#pm button').forEach(x=>x.classList.toggle('on',x===b))};
+  const g=n=>m.querySelector(`[name=${n}]`);
+  m.querySelector('#cs').onclick=async()=>{const ce=m.querySelector('#ce');const amount=+g('amount').value;if(!g('amount').value||!(amount>=0)){ce.textContent='Укажите сумму оплаты';return}
+   const btn=m.querySelector('#cs');btn.disabled=true;
+   try{const r=await QZ.platform.createShop({amount,method,months:+g('months').value,start:g('start').value||QZ.today(),comment:g('comment').value.trim()});
+    if(pre.leadId)await QZ.platform.setLead(pre.leadId,'converted');close();await refresh();credentialsModal(r)}
+   catch(e){ce.textContent=e.message;btn.disabled=false}};
+ });
+}
+function credentialsModal(r,title){
+ const url=location.href.replace(/super\.html.*$/,'admin.html');
+ const text=`Доступ к QEZEK\nПанель барбершопа: ${url}\nЛогин: ${r.login}\nВременный пароль: ${r.password}\nПри первом входе система попросит сменить пароль и заполнить сведения о барбершопе.`;
+ QZ.modal(`<h3>${esc(title||'Учётная запись создана')}</h3>
+ <div class="cred"><div><span>ID барбершопа</span><b>${esc(r.num)}</b></div><div><span>Логин</span><b>${esc(r.login)}</b></div><div><span>Временный пароль</span><b>${esc(r.password)}</b></div>${r.subEnd?`<div><span>Подписка до</span><b>${fd(r.subEnd)}</b></div>`:''}${r.publicId?`<div><span>Публичный ID</span><b>${esc(r.publicId)}</b></div>`:''}</div>${r.bookingUrl?`<p class="mut sm" style="overflow-wrap:anywhere">Ссылка клиентов: <code>${esc(r.bookingUrl)}</code> — станет доступна после публикации.</p>`:''}
+ ${r.subEnd?`<div class="mut sm" style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">SHOP_ADMIN</span><span class="tag">ACTIVE</span><span class="tag">FULL_ACCESS</span><span class="tag">NOT_COMPLETED</span><span class="tag">DRAFT</span></div>`:''}
+ <div class="note">${I('shield',16)}<span>Пароль показывается один раз: в базе хранится только его хэш. Передайте данные владельцу, например в WhatsApp.</span></div>
+ <div class="acts"><button class="btn" id="cp">${I('copy',16)}Скопировать</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn pri" data-close>Готово</button></div>`,(m,close)=>{
+  m.querySelector('#cp').onclick=()=>QZ.copy(text);m.querySelector('[data-close].pri').addEventListener('click',()=>{location.hash='shop-'+r.num;route()})});
+}
+
+/* ---------- shop card ---------- */
+function detail(num){
+ const r=rows.find(x=>x.acc.num===num);if(!r){location.hash='shops';return}
+ const a=r.acc,t=r.t,s=t.settings,g=QZ.gate(t,a),st=STAGE[QZ.stage(a)],sub=QZ.subStatus(a);
+ const kv=(k,v,raw)=>`<dt>${esc(k)}</dt><dd class="${v?'':'nf'}">${v?(raw?v:esc(v)):'не заполнено'}</dd>`;
+ const days=d=>new Date(2024,0,7+d).toLocaleDateString('ru-RU',{weekday:'short'});
+ const act=t.staff.filter(m=>m.active);const url=QZ.publicUrl(s.publicId),qr=QZ.qr(url);
+ shell('shops',esc(QZ.shopTitle(a,t)),`<a class="btn ghost" href="#shops">${I('chevL',16)}Реестр</a><a class="btn" href="${esc(QZ.publicUrl(s.publicId))}" target="_blank" rel="noopener">${I('ext',16)}Клиентская страница</a>`,
+ `<div class="mut" style="margin:-10px 0 14px;font:600 13px ui-monospace,monospace">ID: ${esc(a.num)} · ${esc(a.login)} · <span class="tag">${esc(a.role)}</span></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">${badge(st[0],st[1])}${subBadge(a)}${pubBadge(a)}${badge(ACCESS[a.access][0],ACCESS[a.access][1])}${a.bookingDisabled?badge('Онлайн-запись отключена','err'):''}</div>
+ <div class="dg"><div style="display:grid;gap:16px">
+  <div class="card pn"><h3>Сведения о барбершопе<span class="tag">${esc(a.profile)}</span></h3><dl class="kv">
+   ${kv('Наименование',s.name)}${kv('ФИО владельца',s.owner)}${kv('Город',s.city)}${kv('Адрес',s.address)}${kv('Контактный телефон',s.phone&&QZ.fmtPhone(s.phone))}
+   ${kv('WhatsApp',s.whatsapp&&QZ.fmtPhone(s.whatsapp))}${kv('Instagram',s.instagram&&'@'+s.instagram)}${kv('Telegram',s.telegram&&'@'+s.telegram)}${kv('Описание',s.desc)}
+   ${kv('Логотип',s.logo&&`<img src="${esc(s.logo)}" width="56" height="56" style="border-radius:12px;object-fit:cover" alt="">`,1)}
+   ${kv('Фотографии',(s.photos||[]).length&&`<div class="gal">${s.photos.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`,1)}</dl></div>
+  <div class="card pn"><h3>Мастера, услуги, график</h3><dl class="kv">
+   ${kv('Мастера',t.staff.length&&t.staff.map(m=>esc(m.name)+(m.role?' <span class="mut">· '+esc(m.role)+'</span>':'')+(m.active?'':' <span class="mut">(неактивен)</span>')).join('<br>'),1)}
+   ${kv('Услуги',t.services.length&&t.services.map(v=>esc(v.name)+' <span class="mut">· '+v.dur+' мин · '+money(v.price)+'</span>').join('<br>'),1)}
+   ${kv('Часы салона',s.open&&s.close&&a.setupStep>=4?s.open+'–'+s.close:'')}
+   ${kv('График мастеров',act.length&&act.map(m=>esc(m.name)+': '+(m.schedule.filter(d=>d.on).length?[1,2,3,4,5,6,0].filter(d=>m.schedule[d].on).map(days).join(', ')+' · '+esc(m.schedule.find(d=>d.on).from)+'–'+esc(m.schedule.find(d=>d.on).to):'не задан')).join('<br>'),1)}</dl></div>
+  <div class="card pn"><h3>Условия онлайн-записи${g.ok?badge('Запись открыта','ok'):badge('Запись закрыта','err')}</h3><div class="check">${g.items.map(x=>`<div class="${x.ok?'ok':'no'}"><i>${x.ok?I('check',12):''}</i>${esc(x.l)}</div>`).join('')}</div></div>
+  <div class="card pn"><h3>История оплат</h3><div class="scroll"><table><thead><tr><th>Дата</th><th>Сумма</th><th>Способ</th><th>Период</th><th>Комментарий</th></tr></thead><tbody>${(a.payments||[]).map(p=>`<tr><td class="n">${fdt(p.ts)}</td><td class="n">${money(p.amount)}</td><td>${esc(METHOD[p.method]||p.method)}</td><td class="n">${fd(p.from)} — ${fd(p.to)}</td><td>${esc(p.comment||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Нет оплат</td></tr>'}</tbody></table></div></div>
+  <div class="card pn"><h3>История изменения доступа</h3><div class="scroll"><table><thead><tr><th>Дата</th><th>Параметр</th><th>Было → стало</th><th>Примечание</th></tr></thead><tbody>${(a.accessLog||[]).map(x=>`<tr><td class="n">${fdt(x.ts)}</td><td><span class="tag">${esc(x.field)}</span></td><td>${esc(x.from||'—')} → ${esc(x.to)}</td><td>${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Изменений нет</td></tr>'}</tbody></table></div></div>
+ </div><div style="display:grid;gap:16px">
+  <div class="card pn"><h3>Клиентская страница${g.ok?badge('Запись доступна','ok'):badge('Запись недоступна','err')}</h3>
+   <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="width:132px;height:132px;padding:8px;background:#fff;border-radius:12px;flex:none">${qr.svg}</div>
+   <dl class="kv" style="flex:1;min-width:180px">${kv('Публичный ID',`<code>${esc(s.publicId)}</code>`,1)}${kv('Публикация',a.pub)}${kv('Опубликована',a.publishedAt&&fdt(a.publishedAt))}</dl></div>
+   <div class="cred" style="margin-top:12px;font:600 12.5px ui-monospace,monospace;color:var(--acc-txt);overflow-wrap:anywhere">${esc(url)}</div>
+   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center">${[['Мастеров',act.length],['Услуг',t.services.filter(v=>v.online).length],['Записей',(t._bookingsCount!=null?t._bookingsCount:t.bookings.length)]].map(([l,v])=>`<div class="cred" style="padding:10px"><b style="display:block;font-size:20px">${v}</b><span>${l}</span></div>`).join('')}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="cpl">${I('copy',15)}Копировать ссылку</button><button class="btn sm" id="dqr">${I('dl',15)}QR-код PNG</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${I('ext',15)}Просмотр</a></div></div>
+  <div class="card pn"><h3>Подписка<span class="tag">${sub}</span></h3><dl class="kv">${kv('Начало',fd(a.subStart))}${kv('Окончание',fd(a.subEnd))}${kv('Осталось',sub==='ACTIVE'?QZ.daysLeft(a)+' дн.':'истекла')}</dl>
+   <button class="btn pri" id="ext" style="margin-top:14px;width:100%">${I('plus',16)}Продлить подписку</button></div>
+  <div class="card pn"><h3>Режим доступа<span class="tag">${a.access}</span></h3>
+   <div class="seg" id="acc" style="display:flex">${Object.entries(ACCESS).map(([k,[l]])=>`<button data-a="${k}" class="${a.access===k?'on':''}" style="flex:1">${esc(l)}</button>`).join('')}</div>
+   <p class="mut sm" style="margin-top:8px">${esc(ACCESS[a.access][2])}. Не зависит от заполнения профиля.</p>
+   <label class="chkl" style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px;cursor:pointer"><input type="checkbox" class="sw" id="bk" ${a.bookingDisabled?'':'checked'}>Онлайн-запись разрешена</label></div>
+  <div class="card pn"><h3>Учётная запись</h3><dl class="kv">${kv('Логин',`<code>${esc(a.login)}</code>`,1)}${kv('Роль',a.role)}${kv('Пароль',a.mustChange?'временный, ожидает смены':'изменён владельцем')}</dl>
+   <button class="btn" id="rp" style="margin-top:14px;width:100%">Сбросить пароль</button></div>
+  <div class="card pn"><h3>Даты</h3><dl class="kv">${kv('Учётная запись создана',fdt(a.createdAt))}${kv('Первичная авторизация',a.firstLoginAt&&fdt(a.firstLoginAt))}${kv('Последняя авторизация',a.lastLoginAt&&fdt(a.lastLoginAt))}${kv('Настройка завершена',a.setupCompletedAt&&fdt(a.setupCompletedAt))}${kv('Опубликован',a.publishedAt&&fdt(a.publishedAt))}${kv('Шаг настройки',`${a.profile==='COMPLETED'?4:(a.setupStep||0)} из 4`)}</dl></div>
+ </div></div>`);
+ $('#ext').onclick=()=>payModal(a);
+ $('#cpl').onclick=()=>QZ.copy(url);
+ $('#dqr').onclick=async()=>{const b=await QZ.qrPng(qr);if(!(await QZ.download('qezek-qr-'+s.publicId+'.png',b)))QZ.copy(url)};
+ $('#acc').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.dataset.a===a.access)return;noteModal(`Режим доступа: ${ACCESS[b.dataset.a][0]}`,async note=>{await QZ.platform.setAccess(a.tenantId,b.dataset.a,note);await refresh();route();QZ.toast('Доступ изменён')})};
+ $('#bk').onchange=e=>{const on=e.target.checked;e.target.checked=!on;noteModal(on?'Разрешить онлайн-запись':'Отключить онлайн-запись',async note=>{await QZ.platform.setBookingDisabled(a.tenantId,!on,note);await refresh();route()})};
+ $('#rp').onclick=()=>QZ.modal(`<h3>Сбросить пароль?</h3><p class="mut">Будет создан новый временный пароль. Владелец сменит его при следующем входе.</p><div class="acts"><button class="btn" data-close>Отмена</button><button class="btn pri" id="ok">Сбросить</button></div>`,(m,close)=>m.querySelector('#ok').onclick=async()=>{const pw=await QZ.platform.resetPassword(a.tenantId);close();await refresh();credentialsModal({num:a.num,login:a.login,password:pw},'Новый временный пароль')});
+}
+function noteModal(title,fn){QZ.modal(`<h3>${esc(title)}</h3><label class="fld"><span>Причина / примечание</span><textarea class="in" id="nt" rows="2"></textarea></label><div class="acts"><button class="btn" data-close>Отмена</button><button class="btn pri" id="ok">Применить</button></div>`,(m,close)=>m.querySelector('#ok').onclick=async()=>{await fn(m.querySelector('#nt').value.trim());close()})}
+function payModal(a){const active=QZ.subStatus(a)==='ACTIVE';
+ QZ.modal(`<h3>Продление подписки</h3><p class="mut sm" style="margin-top:-8px">${active?'Период добавится после '+fd(a.subEnd)+'.':'Подписка истекла: новый период начнётся сегодня.'}</p>
+ <div class="g2"><label class="fld"><span>Сумма оплаты, ₸ *</span><input class="in" name="amount" type="number" min="0" inputmode="numeric"></label><label class="fld"><span>Способ оплаты *</span><select class="in" name="method"><option value="transfer">Перевод</option><option value="cash">Наличные</option></select></label></div>
+ <label class="fld"><span>Период *</span><select class="in" name="months"><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
+ <label class="fld"><span>Комментарий</span><input class="in" name="comment"></label><p id="pe" style="color:var(--red);font-size:13px"></p>
+ <div class="acts"><button class="btn" data-close>Отмена</button><button class="btn pri" id="ok">Зарегистрировать оплату</button></div>`,(m,close)=>{const g=n=>m.querySelector(`[name=${n}]`);
+  m.querySelector('#ok').onclick=async()=>{if(!g('amount').value){m.querySelector('#pe').textContent='Укажите сумму';return}const x=await QZ.platform.addPayment(a.tenantId,{amount:+g('amount').value,method:g('method').value,months:+g('months').value,comment:g('comment').value});close();await refresh();route();QZ.toast('Подписка продлена до '+fd(x.subEnd))}})}
+
+/* ---------- leads from the website ---------- */
+function leadsView(){
+ shell('leads','Заявки с сайта','',leads.length?`<div class="card" style="padding:4px 8px"><div class="scroll"><table><thead><tr><th>Дата</th><th>Салон</th><th>Контакт</th><th>Город</th><th>Тариф</th><th>Комментарий</th><th>Статус</th><th></th></tr></thead><tbody>${leads.map(l=>`<tr><td class="n">${fdt(l.ts)}</td><td><b>${esc(l.salon||'')}</b></td><td>${esc(l.name||'')}<br><span class="mut">${esc(QZ.fmtPhone(l.phone))}</span></td><td>${esc(l.city||'')}</td><td>${esc(l.plan||'')}</td><td>${esc(l.comment||'')}</td>
+ <td><select class="in" data-lead="${esc(l.id)}" style="min-height:34px;padding:4px 8px">${Object.entries(LEAD).map(([k,v])=>`<option value="${k}" ${l.status===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${l.status==='converted'?'':`<button class="btn sm" data-conv="${esc(l.id)}">Создать аккаунт</button>`}</td></tr>`).join('')}</tbody></table></div></div>`:`<div class="empty">Заявок пока нет. Они приходят с формы «Подключить салон» на сайте.</div>`);
+ $('#view').onchange=async e=>{const x=e.target.closest('[data-lead]');if(x){await QZ.platform.setLead(x.dataset.lead,x.value);await refresh();leadsView()}};
+ $('#view').onclick=e=>{const b=e.target.closest('[data-conv]');if(!b)return;const l=leads.find(x=>x.id===b.dataset.conv);createModal({leadId:l.id,amount:{start:4990,pro:12990,net:29990}[l.planKey]||'',comment:`${l.salon||''} · ${l.name||''} · ${QZ.fmtPhone(l.phone)}${l.city?' · '+l.city:''}`})};
+}
+
+/* ---------- login ---------- */
+function loginView(msg){
+ app.innerHTML=`<div class="login"><div class="card rise"><div style="display:flex;justify-content:space-between;align-items:center"><span class="logo"><span data-mark="28"></span>QEZEK</span><button class="btn ghost ico sm" data-theme-toggle></button></div>
+ <div><h2 style="font-size:24px">Суперадминистратор</h2><p class="mut sm" style="margin-top:6px">Управление барбершопами, подписками и доступом.</p></div>${msg?`<div class="note">${I('shield',16)}<span>${esc(msg)}</span></div>`:''}
+ <form id="lf" style="display:grid;gap:12px" novalidate><label class="fld"><span>${QZ.mode==='demo'?'Логин':'Email'}</span><input class="in" name="login" autocomplete="username" autocapitalize="off"></label><label class="fld"><span>Пароль</span><input class="in" name="pw" type="password" autocomplete="current-password"></label><p id="le" role="alert" style="color:var(--red);font-size:13px"></p><button class="btn pri">Войти</button></form>
+ ${QZ.mode==='demo'?`<div class="note">${I('shield',16)}<span>Демо-доступ: <b>superadmin</b> / <b>qezek2026</b>. В боевой версии вход по email, роль суперадмина назначается в базе.</span></div>`:''}
+ <a class="btn sm ghost" href="admin.html">Вход для барбершопа →</a></div></div>`;
+ app.querySelectorAll('[data-mark]').forEach(e=>e.innerHTML=QZ.mark(+e.dataset.mark));QZ.bindChrome();
+ $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;try{await QZ.platform.superLogin(f.login.value,f.pw.value);if(!/\/super-admin\/barbershops\//.test(location.pathname))location.hash='shops';await refresh();route()}catch(err){$('#le').textContent=err.message==='forbidden'?'У этой учётной записи нет прав суперадминистратора':'Неверный логин или пароль'}};
+}
+
+async function route(){
+ if(!QZ.platform.superSession()){loginView();return}
+ let h=location.hash.slice(1);const pm=location.pathname.match(/\/super-admin\/barbershops\/(\d+)/);if(!h&&pm)h='shop-'+pm[1].padStart(6,'0');
+ if(h.startsWith('shop-'))detail(h.slice(5));else if(h==='leads')leadsView();else registry();
+ scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+addEventListener('storage',async()=>{if(QZ.platform.superSession()){await refresh();route()}});
+(QZ.ready||Promise.resolve()).then(async()=>{if(QZ.platform.superSession())await refresh();route()},()=>loginView('Нет связи с сервером'));
+}
+</script>
+</body>
+</html>

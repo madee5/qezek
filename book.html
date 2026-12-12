@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Онлайн-запись</title>
+<meta name="claude:search" content="Индивидуальная клиентская страница барбершопа по уникальной ссылке и QR-коду: логотип, фото, описание, адрес, контакты, график работы, мастера, услуги с ценами и длительностью, ближайшее свободное время и кнопка «Записаться». Онлайн-запись без регистрации: выбор услуги с описанием и ценой, мастера с фото или любого свободного мастера, дня и времени, итоговая стоимость, экран подтверждения с кодом, добавлением в календарь и защищённой ссылкой для отмены или переноса записи. Русский и казахский язык, тёмная и светлая тема.">
+<script>if(/^\/shop\//.test(location.pathname))document.write('<base href="/">')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.app{max-width:560px;margin:0 auto;padding:0 16px}
+</style>
+</head>
+<body>
+
+<style>
+.hd{padding:calc(12px + env(safe-area-inset-top)) 0 0;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.salon{display:flex;gap:14px;align-items:center;padding:14px 0 4px}
+.salon .lg{width:58px;height:58px;border-radius:18px;background:var(--acc);color:#101114;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none;letter-spacing:-.02em}
+.salon h1{font-size:25px}
+.salon p{display:flex;align-items:center;gap:5px;color:var(--mut);font-size:13.5px;margin-top:4px}
+.tabs{display:flex;margin:18px 0 0;width:100%}.tabs button{flex:1}
+.prog{display:flex;gap:6px;margin:20px 0 4px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.prog i.on::after{transform:none}
+.stt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}
+.stt h2{font-size:22px}
+.stt .stp{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.02em}
+</style>
+<div class="app">
+  <div class="hd">
+    <div class="seg" aria-label="Язык"><button data-lang="ru">RU</button><button data-lang="kk">KZ</button></div>
+    <button class="btn ghost ico" data-theme-toggle></button>
+  </div>
+  <main id="root" aria-live="polite"><div class="skel" style="height:64px;margin-top:20px"></div><div class="skel" style="height:240px;margin-top:20px"></div></main>
+  <p class="mut sm" style="text-align:center;margin:36px 0 0;display:flex;align-items:center;justify-content:center;gap:8px"><span data-mark="16"></span><span data-i="b_powered"></span></p>
+  <p style="text-align:center;margin-top:8px" id="demoNote" hidden><span class="demo-pill" data-i="demo_banner"></span></p>
+</div>
+
+<style>
+.list{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;width:100%;text-align:left;padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:border-color var(--t),background var(--t),transform .08s,box-shadow var(--t);box-shadow:var(--sh1)}
+.opt:hover{border-color:var(--line2)}
+.opt:active{transform:scale(.99)}
+.opt.on{border-color:var(--acc-txt);box-shadow:0 0 0 1px var(--acc-txt),var(--sh1);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.opt b{font-size:16px;font-weight:700}
+.opt .pr{font-weight:750;white-space:nowrap;font-size:16px}
+.opt .meta{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mut);grid-column:1/-1}
+.opt .ds{grid-column:1/-1;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.cat{font-size:12.5px;color:var(--mut);font-weight:700;margin:18px 0 8px;letter-spacing:.01em}
+.mst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mc{position:relative;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px;text-align:left;cursor:pointer;display:grid;gap:10px;align-content:start;box-shadow:var(--sh1);transition:border-color var(--t),transform .08s,box-shadow var(--t)}
+.mc:hover{border-color:var(--line2)}.mc:active{transform:scale(.985)}
+.mc.on{border-color:var(--acc-txt);box-shadow:0 0 0 1px var(--acc-txt)}
+.mc img,.mc .any{width:100%;aspect-ratio:1/1;border-radius:12px;object-fit:cover}
+.mc .any{background:var(--acc-soft);color:var(--acc-txt);display:grid;place-items:center}
+.mc .tx{padding:0 4px 4px}
+.mc b{font-size:15.5px;display:block}.mc .rl{font-size:13px;color:var(--mut)}
+.mc .nx{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--acc-txt);background:var(--acc-soft);padding:3px 8px;border-radius:999px}
+.mc .nx.no{color:var(--mut);background:var(--card2)}
+.mc .bio{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.4}
+.gal{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px;scroll-snap-type:x mandatory;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}.gal img{flex:none;height:150px;width:auto;max-width:80%;border-radius:14px;object-fit:cover;scroll-snap-align:start}
+.cts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.mon{font-size:13px;color:var(--mut);font-weight:650;text-transform:capitalize;margin-bottom:8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -2px}
+.days::-webkit-scrollbar{display:none}
+.dy{flex:none;width:58px;padding:9px 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:center;cursor:pointer;scroll-snap-align:start;transition:background var(--t),border-color var(--t),transform .08s}
+.dy small{display:block;font-size:11.5px;color:var(--mut);text-transform:capitalize;font-weight:600}.dy b{font-size:19px;letter-spacing:-.02em}
+.dy .fr{display:block;width:5px;height:5px;border-radius:50%;background:var(--acc-txt);margin:3px auto 0}
+.dy.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dy.on small{color:inherit;opacity:.7}.dy.on .fr{background:var(--acc)}
+.dy:disabled{opacity:.35;cursor:not-allowed}.dy:disabled .fr{visibility:hidden}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:360px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sl{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background var(--t),border-color var(--t),transform .08s}
+.sl:hover{border-color:var(--line2)}
+.sl.on{background:var(--acc);color:#101114;border-color:var(--acc);animation:pop .25s var(--ease)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);margin-top:1px;flex:none}
+.fe{color:var(--red);font-size:13px}
+.sum{display:grid;gap:12px;padding:16px 18px}
+.sum div{display:flex;justify-content:space-between;gap:12px}.sum span{color:var(--mut)}.sum b{text-align:right;font-weight:650}
+.sum .tot{border-top:1px dashed var(--line2);padding-top:12px}.sum .tot b{font-size:20px;font-weight:800}
+.mini{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);margin-bottom:14px}
+.mini img{width:44px;height:44px;border-radius:12px}
+.done{text-align:center;padding:26px 0 6px}
+.done .ck{width:72px;height:72px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:0 auto 18px;animation:pop .5s var(--ease)}
+.done .ck path{stroke-dasharray:40;animation:draw .5s .15s var(--ease) both}
+.done h2{font-size:28px}
+.tick{position:relative;margin-top:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);overflow:hidden}
+.tick .top{padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed var(--line2)}
+.tick .top small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.codeb{font:800 26px ui-monospace,SFMono-Regular,monospace;letter-spacing:.14em;color:var(--acc-txt)}
+.tick::before,.tick::after{content:"";position:absolute;top:74px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.tick::before{left:-10px}.tick::after{right:-10px}
+.mlink{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--acc-soft);margin-top:12px}
+.mlink b{display:flex;align-items:center;gap:8px;font-size:14px}
+.mlink p{font-size:13px;color:var(--ink2)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:10;animation:rise .25s var(--ease)}
+.foot .in2{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.foot .tx{flex:1;font-size:13px;color:var(--mut);line-height:1.35}.foot .tx b{display:block;color:var(--ink);font-size:17px;font-weight:800}
+.foot .btn{min-width:150px;min-height:50px;border-radius:14px;font-size:15.5px}
+</style>
+
+<style>
+.cover{position:relative;margin:14px -16px 0;height:210px;overflow:hidden;background:var(--card2)}
+@media(min-width:600px){.cover{margin:14px 0 0;border-radius:20px}}
+.cover img{width:100%;height:100%;object-fit:cover}
+.today{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;margin-top:8px}
+.today .dot{color:var(--acc-txt)}.today.off .dot{color:var(--red)}
+.sec{margin-top:28px}.sec>h2{font-size:19px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec>h2 small{font-size:13px;color:var(--mut);font-weight:600}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;margin-top:16px;font-size:14.5px;line-height:1.45;background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 28%,transparent);color:var(--ink)}
+.notice svg{color:var(--amber);margin-top:2px}
+.cta{width:100%;min-height:54px;border-radius:16px;font-size:16.5px;margin-top:16px}
+.wk{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.wk div{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14.5px}.wk div:last-child{border:0}
+.wk div span:first-child{text-transform:capitalize;color:var(--ink2)}.wk .td{background:var(--acc-soft);font-weight:700}.wk .off span:last-child{color:var(--mut)}
+.mrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.mrow::-webkit-scrollbar{display:none}
+.mrow .mc{flex:none;width:168px;scroll-snap-align:start}
+.dstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}.dstrip::-webkit-scrollbar{display:none}
+.dstrip button{flex:none;min-width:76px;padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:center;cursor:pointer}
+.dstrip small{display:block;font-size:12px;color:var(--mut);text-transform:capitalize;font-weight:600}.dstrip b{display:block;font-size:17px}.dstrip em{font-style:normal;font-size:12px;color:var(--acc-txt);font-weight:700}
+.dstrip button:disabled{opacity:.4;cursor:default}.dstrip button:disabled em{color:var(--mut)}
+.back{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:700;font-size:14px;color:var(--mut);text-decoration:none;cursor:pointer;background:none;border:0;padding:6px 0}
+.back:hover{color:var(--ink)}
+.nf{text-align:center;padding:80px 10px}.nf b{display:block;font-size:64px;letter-spacing:-.04em;color:var(--acc-txt)}.nf h1{font-size:24px;margin-top:6px}
+</style>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const {t,esc,money,hm}=QZ;const root=document.getElementById('root');const I=QZ.icon;
+let tn=null,mode='book',dlOK=false,R={};
+QZ.canDownload().then(v=>{dlOK=v;if(v&&tn&&(S.done||S.found))render()});
+const S={tab:'book',view:'page',step:0,svc:null,staff:'',lock:false,date:null,time:null,slotStaff:null,form:{name:'',phone:'',note:'',ok:false},errs:{},done:null,moving:null,find:{code:'',phone:'',err:''},found:null,busy:false};
+const reset=()=>Object.assign(S,{tab:'book',view:'page',step:0,svc:null,staff:'',lock:false,date:null,time:null,slotStaff:null,errs:{},done:null,moving:null,found:null});
+/* routes: /shop/{publicId}[/booking|/master/{masterId}] on own hosting; #{publicId}[-booking|-my|-master-{id}] in the artifact */
+function parseRoute(){
+ const m=location.pathname.match(/\/shop\/([a-z0-9-]+)(?:\/(booking|master)(?:\/([^/]+))?)?\/?$/i);
+ if(m)return{key:m[1].toLowerCase(),view:m[2]==='booking'?'booking':m[2]==='master'?'master':(location.hash==='#my'?'my':'page'),mid:m[3]?decodeURIComponent(m[3]):null,path:true};
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('m-'))return{token:h.slice(2)};
+ const x=h.match(/^([a-z0-9-]+?)(?:-(booking|my)|-master-([a-z0-9]+))?$/i);
+ if(!x)return{};
+ return{key:x[1].toLowerCase(),view:x[2]?x[2].toLowerCase():x[3]?'master':'page',mid:x[3]||null,path:false};
+}
+function go(view,opt={}){const k=R.key;Object.assign(PEND,opt);
+ if(R.path){const url=`/shop/${k}${view==='booking'?'/booking':view==='master'?'/master/'+encodeURIComponent(opt.mid):''}${view==='my'?'#my':''}`;history.pushState(null,'',url);onRoute()}
+ else location.hash=k+(view==='booking'?'-booking':view==='my'?'-my':view==='master'?'-master-'+String(opt.mid).replace(/[^a-z0-9]/gi,'').toLowerCase():'')}
+const PEND={};
+async function boot(){
+ R=parseRoute();reset();tn=null;mode='book';
+ if(QZ.mode==='demo')document.getElementById('demoNote').hidden=false;
+ try{
+  if(R.token){const r=await QZ.api.byToken(R.token);if(r){tn=r.t;R.key=tn.settings.publicId||tn.settings.slug;S.found=r.b.id;S.tab='my';S.view='my';mode='manage'}else mode='badlink'}
+  else if(R.key){tn=await QZ.api.salon(R.key);if(!tn)mode='nf';else if(!tn._published)mode='draft'}
+  else mode='nf';
+ }catch(e){mode='neterr'}
+ if(tn){document.title=(tn.settings.name||'QEZEK')+' — '+t('b_book');if(!lsLang()&&tn.settings.lang&&tn.settings.lang!==QZ.lang){QZ.lang=tn.settings.lang;QZ.applyI18n()}}
+ if(mode==='book')applyView();
+ render();
+}
+/* same shop, other view: keep data, reset the booking state */
+function onRoute(){const n=parseRoute();if(!tn||n.token||n.key!==R.key&&n.key!==(tn.settings.slug||'')){boot();return}
+ R=n;const keep={form:S.form};reset();Object.assign(S,keep);applyView();render();scrollTo({top:0})}
+function applyView(){S.view=R.view||'page';
+ if(S.view==='my')S.tab='my';
+ if(S.view==='master'){const m=tn.staff.find(x=>x.active&&(x.id===R.mid||x.id.replace(/[^a-z0-9]/gi,'').toLowerCase()===String(R.mid||'').toLowerCase()));
+  if(m){S.staff=m.id;S.lock=true}else S.view='booking'}
+ if(PEND.svc){S.svc=PEND.svc;S.step=S.lock?2:1}if(PEND.date)S.date=PEND.date;
+ if(S.svc&&!S.lock)S.step=1;for(const k of Object.keys(PEND))delete PEND[k];
+ if(S.view!=='page'&&!tn._open&&S.view!=='my')S.view='page';
+}
+function lsLang(){try{return localStorage.getItem('qz:lang')}catch(e){return null}}
+const svc=()=>tn.services.find(s=>s.id===S.svc);
+const stf=id=>tn.staff.find(m=>m.id===id);
+const ldDate=(d,o)=>QZ.parse(d).toLocaleDateString(QZ.loc(),o);
+const bookable=()=>tn.services.filter(s=>s.online&&tn.staff.some(m=>m.active&&m.services.includes(s.id)));
+function dayLabel(d,i){return i===0?t('b_today'):i===1?t('b_tomorrow'):ldDate(d,{weekday:'short'})}
+function nextFree(id,svcId=S.svc){for(let i=0;i<14;i++){const d=QZ.addDays(QZ.today(),i);const sl=QZ.slots(tn,d,svcId,id);if(sl.length)return(i===0?t('b_today'):i===1?t('b_tomorrow'):QZ.fmtDate(d,{day:'numeric',month:'short'}))+', '+hm(sl[0].min)}return''}
+const CLOSED='Онлайн-запись временно недоступна. Для записи обратитесь к администратору барбершопа.';
+function contacts(st){const links=[st.whatsapp&&['https://wa.me/'+st.whatsapp,'WhatsApp'],st.instagram&&['https://instagram.com/'+encodeURIComponent(st.instagram),'Instagram'],st.telegram&&['https://t.me/'+encodeURIComponent(st.telegram),'Telegram']].filter(Boolean);
+ return links.length||st.phone?`<div class="cts">${links.map(([h,l])=>`<a class="btn sm" href="${esc(h)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}${st.phone?`<span class="mut sm" style="font-weight:600">${esc(QZ.fmtPhone(st.phone))}</span>`:''}</div>`:''}
+function brand(st,small){return`<div class="salon rise">${st.logo?`<img class="lg" src="${esc(st.logo)}" alt="" style="object-fit:cover${small?';width:44px;height:44px;border-radius:13px':''}">`:`<div class="lg" ${small?'style="width:44px;height:44px;border-radius:13px;font-size:19px"':''}>${esc((st.name||'?').trim()[0]||'?')}</div>`}<div><h1 ${small?'style="font-size:19px"':''}>${esc(st.name)}</h1>${st.city||st.address?`<p>${I('pin',14)}${esc([st.city,st.address].filter(Boolean).join(', '))}</p>`:''}</div></div>`}
+
+/* ---------- the individual shop page (ТЗ 3.3: 13 items) ---------- */
+function renderPage(){const st=tn.settings,open=tn._open,hrs=QZ.shopHours(tn),wd=new Date().getDay(),th=hrs[wd];const list=bookable();
+ const photos=st.photos||[];
+ let h=`${photos.length?`<div class="cover rise"><img src="${esc(photos[0])}" alt="${esc(st.name)}"></div>`:''}${brand(st)}
+ <div class="today ${th.on?'':'off'}"><span class="dot"></span>${th.on?esc(t('b_today'))+' '+th.from+'–'+th.to:esc(t('b_today'))+': выходной'}</div>
+ ${open?`<button class="btn pri cta" data-act="book">${I('cal',18)}${esc(t('b_book'))}</button>`:`<div class="notice" role="status">${I('shield',18)}<span>${esc(CLOSED)}</span></div>`}
+ ${contacts(st)}
+ ${st.desc?`<p style="margin-top:16px;color:var(--ink2);font-size:15px">${esc(st.desc)}</p>`:''}
+ ${photos.length>1?`<div class="gal">${photos.slice(1).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>`:''}`;
+ if(open&&list.length){const base=list.reduce((a,b)=>a.dur<=b.dur?a:b);const days=[];for(let i=0;i<10;i++){const d=QZ.addDays(QZ.today(),i);days.push({d,i,n:QZ.slots(tn,d,base.id,'').length})}
+  h+=`<section class="sec"><h2>Свободное время<small>${esc(QZ.fmtDate(QZ.today(),{month:'long'}))}</small></h2><div class="dstrip">${days.map(x=>`<button data-act="day" data-d="${x.d}" ${x.n?'':'disabled'}><small>${esc(dayLabel(x.d,x.i))}</small><b>${QZ.parse(x.d).getDate()}</b><em>${x.n?esc(t('b_free_n',{n:x.n})):'—'}</em></button>`).join('')}</div>
+  ${nextFree('',base.id)?`<p class="mut sm" style="margin-top:6px">${esc(t('b_nearest',{t:nextFree('',base.id)}))}</p>`:''}</section>`}
+ const cats=[...new Set(list.map(s=>s.cat||''))];
+ h+=`<section class="sec"><h2>${esc(t('m_services'))}<small>${list.length}</small></h2>${list.length?cats.map(c=>`${c?`<div class="cat">${esc(c)}</div>`:''}<div class="list">${list.filter(s=>(s.cat||'')===c).map(s=>`<button class="opt" data-act="svcbook" data-svc-id="${esc(s.id)}" ${open?'':'disabled style="cursor:default"'}><b>${esc(s.name)}</b><span class="pr">${money(s.price)}</span>${s.desc?`<span class="ds">${esc(s.desc)}</span>`:''}<span class="meta">${I('clock',13)}${s.dur} ${esc(t('b_min'))}</span></button>`).join('')}</div>`).join(''):`<div class="empty">${esc(t('a_none'))}</div>`}</section>`;
+ const ms=tn.staff.filter(m=>m.active);
+ h+=`<section class="sec"><h2>${QZ.lang==='kk'?'Шеберлер':'Мастера'}<small>${ms.length}</small></h2><div class="mrow">${ms.map(m=>`<div class="mc" style="cursor:default"><img src="${QZ.photo(m)}" alt="${esc(m.name)}" loading="lazy"><div class="tx"><b>${esc(m.name)}</b><div class="rl">${esc(m.role)}</div>${m.bio?`<div class="bio">${esc(m.bio)}</div>`:''}${open?`<button class="btn sm" style="margin-top:10px;width:100%" data-act="master" data-mid="${esc(m.id)}">${esc(t('b_book'))}</button>`:''}</div></div>`).join('')}</div></section>`;
+ h+=`<section class="sec"><h2>График работы</h2><div class="wk">${[1,2,3,4,5,6,0].map(d=>{const x=hrs[d];return`<div class="${d===wd?'td':''} ${x.on?'':'off'}"><span>${esc(new Date(2024,0,7+d).toLocaleDateString(QZ.loc(),{weekday:'long'}))}</span><span>${x.on?x.from+'–'+x.to:'выходной'}</span></div>`}).join('')}</div></section>`;
+ h+=`<section class="sec"><h2>${esc(t('b_address'))} и контакты</h2><div class="card sum">${st.address?`<div><span>${esc(t('b_address'))}</span><b>${esc([st.city,st.address].filter(Boolean).join(', '))}</b></div>`:''}${st.phone?`<div><span>${esc(t('f_phone'))}</span><b>${esc(QZ.fmtPhone(st.phone))}</b></div>`:''}</div>
+ ${st.address?`<a class="btn sm" style="margin-top:10px" href="https://2gis.kz/search/${encodeURIComponent([st.city,st.address].filter(Boolean).join(', '))}" target="_blank" rel="noopener">${I('pin',15)}2ГИС</a>`:''}</section>
+ <p style="text-align:center;margin-top:26px"><button class="back" data-act="my" style="margin:0 auto">${I('search',15)}${esc(t('b_find'))}</button></p>`;
+ root.innerHTML=h;
+ foot(open?`<b>${esc(st.name)}</b>${esc(t('b_any_d'))}`:'',open?t('b_book'):'',true,'book');
+}
+
+function render(){
+ if(mode!=='book'&&mode!=='manage'){
+  if(mode==='nf'){root.innerHTML=`<div class="nf rise"><b>404</b><h1>Страница не найдена</h1><p class="mut" style="margin-top:8px">Проверьте ссылку или QR-код барбершопа.</p></div>`;foot('');return}
+  if(mode==='draft'){root.innerHTML=`<div class="nf rise"><h1>Страница пока не опубликована</h1><p class="mut" style="margin-top:8px">Барбершоп ещё настраивает онлайн-запись. Загляните позже.</p></div>`;foot('');return}
+  const msg={badlink:t('b_wrong_link'),neterr:t('b_err_net')}[mode];
+  root.innerHTML=`<div class="empty rise" style="margin-top:28px">${esc(msg)}</div>`;foot('');return}
+ if(S.view==='page'&&mode!=='manage'&&!S.done){renderPage();return}
+ const toPage=`<button class="back" data-act="page">${I('chevL',16)}${esc(tn.settings.name)}</button>`;
+ let h=(mode==='manage'?brand(tn.settings,true):toPage);
+ if(S.tab==='my'){root.innerHTML=h+renderMy();foot('');return}
+ if(S.done){root.innerHTML=brand(tn.settings,true)+renderDone();foot('');return}
+ if(!tn._open){root.innerHTML=h+`<div class="notice">${I('shield',18)}<span>${esc(CLOSED)}</span></div>`;foot('');return}
+ const online=bookable().filter(s=>!S.lock||stf(S.staff).services.includes(s.id));
+ if(!online.length){root.innerHTML=h+`<div class="empty" style="margin-top:20px">${esc(t('b_no_slots'))}</div>`;foot('');return}
+ const lockM=S.lock&&stf(S.staff);
+ if(lockM)h+=`<div class="mini" style="margin-top:12px"><img src="${QZ.photo(lockM)}" alt=""><div style="flex:1"><b>${esc(lockM.name)}</b><div class="mut sm">${esc(lockM.role)}</div></div></div>`;
+ h+=S.moving?`<div class="stt"><h2>${esc(t('b_moving'))}</h2><button class="btn ghost sm" data-act="stopmove">${esc(t('a_cancel'))}</button></div>`:`<div class="prog">${[0,1,2,3].filter(i=>!(S.lock&&i===1)).map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>`;
+ const back=`<button class="btn ghost sm" data-act="back">${I('chevL',16)}${esc(t('b_back'))}</button>`;
+ const nSteps=S.lock?3:4,stepNo=i=>S.lock?(i===0?1:i-1):i+1;
+ if(S.step===0){const cats=[...new Set(online.map(s=>s.cat||''))];
+  h+=`<div class="stt"><div><div class="stp">${stepNo(0)} / ${nSteps}</div><h2>${esc(t('b_services'))}</h2></div></div>`+cats.map(c=>`${c?`<div class="cat">${esc(c)}</div>`:''}<div class="list stagger">${online.filter(s=>(s.cat||'')===c).map(s=>`<button class="opt${s.id===S.svc?' on':''}" data-svc="${esc(s.id)}"><b>${esc(s.name)}</b><span class="pr">${money(s.price)}</span>${s.desc?`<span class="ds">${esc(s.desc)}</span>`:''}<span class="meta">${I('clock',13)}${s.dur} ${esc(t('b_min'))}</span></button>`).join('')}</div>`).join('');
+ }else if(S.step===1){const ms=tn.staff.filter(m=>m.active&&m.services.includes(S.svc));const anyNext=nextFree('');
+  h+=`<div class="stt"><div><div class="stp">2 / 4</div><h2>${esc(t('b_master'))}</h2></div>${back}</div><div class="mst stagger">
+  <button class="mc${S.staff===''?' on':''}" data-staff=""><div class="any">${I('users',44)}</div><div class="tx"><b>${esc(t('b_any'))}</b><div class="rl">${esc(t('b_any_note'))}</div>${anyNext?`<span class="nx">${I('clock',12)}${esc(anyNext)}</span>`:''}</div></button>
+  ${ms.map(m=>{const n=nextFree(m.id);return`<button class="mc${S.staff===m.id?' on':''}" data-staff="${esc(m.id)}"><img src="${QZ.photo(m)}" alt="${esc(m.name)}" loading="lazy"><div class="tx"><b>${esc(m.name)}</b><div class="rl">${esc(m.role)}</div>${m.bio?`<div class="bio">${esc(m.bio)}</div>`:''}<span class="nx${n?'':' no'}">${I('clock',12)}${esc(n||t('b_no_slots'))}</span></div></button>`}).join('')}</div>`;
+ }else if(S.step===2){
+  const ig=S.moving&&S.moving.id;const days=[];for(let i=0;i<21;i++){const d=QZ.addDays(QZ.today(),i);days.push({d,i,n:QZ.slots(tn,d,S.svc,S.staff,ig).length})}
+  if(!S.date||!days.find(x=>x.d===S.date&&x.n)){const f=days.find(x=>x.n);S.date=f?f.d:QZ.today()}
+  const sl=QZ.slots(tn,S.date,S.svc,S.staff,ig);const s=svc();const m=S.staff&&stf(S.staff);
+  const grp=[[t('b_morning'),0,720],[t('b_day'),720,1020],[t('b_evening'),1020,1440]];
+  h+=`<div class="stt"><div>${S.moving?'':`<div class="stp">${stepNo(2)} / ${nSteps}</div>`}<h2>${esc(t('b_choose_time'))}</h2></div>${S.moving?'':back}</div>
+  <div class="mini">${m?`<img src="${QZ.photo(m)}" alt="">`:`<div style="width:44px;height:44px;border-radius:12px;background:var(--acc-soft);color:var(--acc-txt);display:grid;place-items:center">${I('users',22)}</div>`}<div style="flex:1"><b>${esc(s.name)}</b><div class="mut sm">${esc(m?m.name:t('b_any'))} · ${s.dur} ${esc(t('b_min'))}</div></div><b>${money(s.price)}</b></div>
+  <div class="mon">${esc(ldDate(S.date,{month:'long',year:'numeric'}))}</div>
+  <div class="days" id="days">${days.map(x=>{const dt=QZ.parse(x.d);return`<button class="dy${x.d===S.date?' on':''}" data-date="${x.d}" ${x.n?'':'disabled'} aria-label="${esc(QZ.fmtDate(x.d))}"><small>${esc(dayLabel(x.d,x.i))}</small><b>${dt.getDate()}</b><span class="fr"></span></button>`}).join('')}</div>
+  ${sl.length?grp.map(([n,a,z])=>{const g=sl.filter(x=>x.min>=a&&x.min<z);return g.length?`<div class="cat">${esc(n)} · <span style="font-weight:600">${esc(t('b_free_n',{n:g.length}))}</span></div><div class="slots">${g.map(x=>`<button class="sl${S.time===x.min?' on':''}" data-time="${x.min}">${hm(x.min)}</button>`).join('')}</div>`:''}).join(''):`<div class="empty" style="margin-top:12px">${esc(t('b_no_slots'))}</div>`}
+  ${S.time!=null&&!S.staff&&S.slotStaff?`<p class="mut sm rise" style="margin-top:14px;display:flex;align-items:center;gap:6px">${I('check',14)}${esc(t('b_assigned',{m:stf(S.slotStaff).name}))}</p>`:''}`;
+ }else if(S.step===3){const s=svc();const m=stf(S.slotStaff);
+  h+=`<div class="stt"><div><div class="stp">${nSteps} / ${nSteps}</div><h2>${esc(t('b_details'))}</h2></div>${back}</div>
+  <div class="card sum" style="margin-bottom:18px"><div><span>${esc(t('f_service'))}</span><b>${esc(s.name)}</b></div><div><span>${esc(t('f_master'))}</span><b>${esc(m?m.name:'')}</b></div><div><span>${esc(t('f_date'))}</span><b>${esc(QZ.fmtDate(S.date,{weekday:'long',day:'numeric',month:'long'}))}, ${hm(S.time)}</b></div><div><span>${esc(t('f_dur'))}</span><b>${s.dur}</b></div><div class="tot"><span>${esc(t('b_total'))}</span><b>${money(s.price)}</b></div></div>
+  <form id="df" novalidate style="display:grid;gap:14px">
+   <label class="fld"><span>${esc(t('b_name'))}</span><input class="in" name="name" autocomplete="name" value="${esc(S.form.name)}" aria-invalid="${!!S.errs.name}">${S.errs.name?`<small class="fe">${esc(S.errs.name)}</small>`:''}</label>
+   <label class="fld"><span>${esc(t('b_phone'))}</span><input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" value="${esc(S.form.phone)}" aria-invalid="${!!S.errs.phone}">${S.errs.phone?`<small class="fe">${esc(S.errs.phone)}</small>`:''}</label>
+   <label class="fld"><span>${esc(t('b_comment'))}</span><textarea class="in" name="note" rows="2">${esc(S.form.note)}</textarea></label>
+   <label class="chk"><input type="checkbox" name="ok" ${S.form.ok?'checked':''}><span>${esc(t('b_consent'))}${S.errs.ok?` <span class="fe">${esc(S.errs.ok)}</span>`:''}</span></label>
+   <p class="mut sm" style="display:flex;gap:8px;align-items:flex-start">${I('shield',16)}<span>${esc(t('b_noreg'))}</span></p>${S.errs.global?`<p class="fe" role="alert">${esc(S.errs.global)}</p>`:''}
+  </form>`;
+ }
+ root.innerHTML=h;
+ const dEl=document.getElementById('days');if(dEl){const on=dEl.querySelector('.on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
+ const s=svc();
+ if(S.moving)foot(S.time!=null?`<b>${hm(S.time)}</b>${esc(QZ.fmtDate(S.date))}`:esc(t('b_choose_time')),t('b_move'),S.time!=null,'domove');
+ else if(S.step===0)foot(s?`<b>${money(s.price)}</b>${esc(s.name)}`:esc(t('b_services')),t('b_next'),!!s,'next');
+ else if(S.step===1)foot(`<b>${money(s.price)}</b>${esc(s.name)}`,t('b_next'),true,'next');
+ else if(S.step===2)foot(S.time!=null?`<b>${hm(S.time)}</b>${esc(QZ.fmtDate(S.date,{weekday:'short',day:'numeric',month:'short'}))}`:`<b>${money(s.price)}</b>${esc(s.name)}`,t('b_next'),S.time!=null,'next');
+ else foot(`<b>${money(s.price)}</b>${esc(QZ.fmtDate(S.date,{day:'numeric',month:'short'}))}, ${hm(S.time)}`,S.busy?t('b_loading'):t('b_book'),!S.busy,'submit');
+}
+function foot(info,label,enabled,act){let f=document.getElementById('foot');if(!label){f&&f.remove();return}
+ if(!f){f=document.createElement('div');f.id='foot';f.className='foot';document.body.appendChild(f)}
+ f.innerHTML=`<div class="in2"><div class="tx">${info}</div><button class="btn pri" data-act="${act}" ${enabled?'':'disabled'}>${esc(label)}${act==='submit'||act==='domove'?'':I('chevR',16)}</button></div>`}
+
+function bookingRows(b){const s=tn.services.find(x=>x.id===b.serviceId)||{},m=stf(b.staffId)||{};
+ return`<div class="sum"><div><span>${esc(t('f_service'))}</span><b>${esc(s.name)}</b></div><div><span>${esc(t('f_master'))}</span><b>${esc(m.name||'')}</b></div><div><span>${esc(t('f_date'))}</span><b>${esc(QZ.fmtDate(b.date,{weekday:'long',day:'numeric',month:'long'}))}, ${hm(b.start)}</b></div>${tn.settings.address?`<div><span>${esc(t('b_address'))}</span><b>${esc(tn.settings.address)}</b></div>`:''}<div class="tot"><span>${esc(t('b_total'))}</span><b>${money(b.price)}</b></div></div>`}
+function statusBadge(b){const c={pending:'warn',confirmed:'ok',cancelled:'err',noshow:'err',done:'green',arrived:'green'}[b.status]||'';return`<span class="badge ${c}"><span class="dot"></span>${esc(t('s_'+b.status))}</span>`}
+function canMove(){return tn._open!==false}
+function canAct(b){return QZ.LIVE(b)&&b.status!=='done'&&b.status!=='arrived'&&(b.date>QZ.today()||(b.date===QZ.today()&&b.start>QZ.nowMin()))}
+function actions(b){return canAct(b)?`<div class="${canMove()?'g2':''}" style="margin-top:12px">${canMove()?`<button class="btn" data-act="move" data-id="${esc(b.id)}">${I('cal',16)}${esc(t('b_move'))}</button>`:''}<button class="btn danger" data-act="cancel" data-id="${esc(b.id)}">${I('x',16)}${esc(t('b_cancel'))}</button></div>`:''}
+function ticket(b){return`<div class="tick rise"><div class="top"><div><small>${esc(t('b_code'))}</small><div class="codeb">${esc(b.code)}</div></div>${statusBadge(b)}</div>${bookingRows(b)}</div>`}
+function manageBox(b){return b.tok&&QZ.LIVE(b)?`<div class="mlink rise"><b>${I('link',16)}${esc(t('b_manage_link'))}</b><p>${esc(t('b_manage_s'))}</p><div class="g2"><button class="btn sm" data-act="copylink" data-id="${esc(b.id)}">${I('copy',15)}${esc(t('b_copy_link'))}</button>${dlOK?`<button class="btn sm" data-act="ics" data-id="${esc(b.id)}">${I('cal',15)}${esc(t('b_add_cal'))}</button>`:''}</div></div>`:''}
+function renderDone(){const b=tn.bookings.find(x=>x.id===S.done)||{};const ok=b.status!=='cancelled';
+ return`<div class="done">${ok?`<div class="ck"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#101114" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>`:''}
+ <h2>${esc(ok?t('b_done'):t('b_cancelled'))}</h2><p class="mut" style="margin-top:6px">${esc(b.status==='pending'?t('b_pending'):b.status==='confirmed'?t('b_confirmed'):'')}</p></div>
+ ${ticket(b)}${manageBox(b)}${actions(b)}<button class="btn pri" style="width:100%;margin-top:10px" data-act="again">${esc(t('b_again'))}</button>`}
+function renderMy(){const b=S.found&&tn.bookings.find(x=>x.id===S.found);
+ if(b)return`<div class="stt"><h2>${esc(t('b_my'))}</h2>${mode==='manage'?'':`<button class="btn ghost sm" data-act="unfind">${I('chevL',16)}${esc(t('b_back'))}</button>`}</div>${ticket(b)}${actions(b)}${QZ.LIVE(b)&&b.status!=='done'?manageBox(b):''}${mode==='manage'?`<button class="btn" style="width:100%;margin-top:10px" data-act="again">${esc(t('b_again'))}</button>`:''}`;
+ return`<div class="stt"><h2>${esc(t('b_find'))}</h2></div><p class="mut" style="margin-bottom:14px">${esc(t('b_find_s'))}</p>
+ <form id="ff" style="display:grid;gap:12px" novalidate><label class="fld"><span>${esc(t('b_code'))}</span><input class="in" name="code" autocapitalize="characters" autocomplete="off" value="${esc(S.find.code)}" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></label><label class="fld"><span>${esc(t('b_phone'))}</span><input class="in" name="phone" type="tel" inputmode="tel" value="${esc(S.find.phone)}" placeholder="+7 7__ ___ __ __"></label>${S.find.err?`<p class="fe" role="alert">${esc(S.find.err)}</p>`:''}<button class="btn pri" type="submit">${esc(t('b_find'))}</button></form>`}
+
+async function refresh(){if(QZ.mode==='demo'){const r=QZ.store.bySlug(tn.settings.publicId||tn.settings.slug);if(r)tn=QZ.api._mark(QZ.store.load(r.id))}else if(QZ.api.refresh){tn=await QZ.api.refresh(tn)}}
+async function submit(){const f=document.getElementById('df');S.form={name:f.name.value.trim(),phone:f.phone.value,note:f.note.value,ok:f.ok.checked};S.errs={};
+ if(!S.form.name)S.errs.name=t('b_err_name');if(!QZ.validPhone(S.form.phone))S.errs.phone=t('b_err_phone');if(!S.form.ok)S.errs.ok=t('b_err_consent');
+ if(Object.keys(S.errs).length){render();const x=document.querySelector('[aria-invalid=true]');x&&x.focus();return}
+ S.busy=true;render();
+ try{await refresh();const b=await QZ.api.create(tn,{serviceId:S.svc,staffId:S.slotStaff,date:S.date,start:S.time,name:S.form.name,phone:S.form.phone,note:S.form.note});S.done=b.id;scrollTo({top:0})}
+ catch(e){const m=e&&e.message;if(m==='closed'||m==='booking_closed'){S.busy=false;tn._open=false;render();return}S.errs.global=m==='net'?t('b_err_net'):t('b_taken');if(m!=='net'){S.step=2;S.time=null}}
+ S.busy=false;render()}
+function confirmCancel(id){const b=tn.bookings.find(x=>x.id===id);const lim=+tn.settings.cancelH||0;
+ const start=QZ.parse(b.date);start.setMinutes(b.start);if(start-Date.now()<lim*3600e3){QZ.modal(`<h3>${esc(t('b_cancel'))}</h3><p class="mut">${esc(t('b_too_late',{h:lim}))}</p>${tn.settings.phone?`<p><b>${esc(QZ.fmtPhone(tn.settings.phone))}</b></p>`:''}<div class="acts"><button class="btn" data-close>${esc(t('a_close'))}</button></div>`);return}
+ QZ.modal(`<h3>${esc(t('b_cancel_q'))}</h3><div class="card">${bookingRows(b)}</div><div class="acts"><button class="btn" data-close>${esc(t('b_keep'))}</button><button class="btn pri" id="yc">${esc(t('b_yes_cancel'))}</button></div>`,(m,close)=>m.querySelector('#yc').onclick=async()=>{try{await QZ.api.cancel(tn,b);close();QZ.toast(t('b_cancelled'));render()}catch(e){QZ.toast(t('b_err_net'))}})}
+
+document.addEventListener('click',async e=>{const x=e.target.closest('button[data-tab],button[data-svc],button[data-staff],button[data-date],button[data-time],[data-act]');if(!x||!tn)return;const d=x.dataset;
+ if(d.tab){S.tab=d.tab;render();return}
+ if(d.svc!==undefined){S.svc=d.svc;S.time=null;render();return}
+ if(d.staff!==undefined&&!d.act){S.staff=d.staff;S.time=null;S.step=2;render();scrollTo({top:0});return}
+ if(d.date){S.date=d.date;S.time=null;render();return}
+ if(d.time){S.time=+d.time;const sl=QZ.slots(tn,S.date,S.svc,S.staff,S.moving&&S.moving.id).find(s=>s.min===S.time);S.slotStaff=sl?sl.staff[0]:null;render();return}
+ const a=d.act;const bk=d.id&&tn.bookings.find(z=>z.id===d.id);
+ if(a==='book'){go('booking');return}
+ if(a==='svcbook'){go('booking',{svc:d.svcId});return}
+ if(a==='day'){go('booking',{date:d.d});return}
+ if(a==='master'){go('master',{mid:d.mid});return}
+ if(a==='page'){go('page');return}
+ if(a==='my'){go('my');return}
+ if(a==='next'){S.step+=(S.lock&&S.step===0)?2:1;render();scrollTo({top:0})}
+ else if(a==='back'){S.step=Math.max(0,S.step-((S.lock&&S.step===2)?2:1));render()}
+ else if(a==='submit')submit();
+ else if(a==='again'){if(mode==='manage'){mode='book';R={key:tn.settings.publicId,view:'page',path:/^\/shop\//.test(location.pathname)};go('page');if(!R.path)return;return}S.done=null;go('page')}
+ else if(a==='cancel')confirmCancel(d.id);
+ else if(a==='move'){S.moving=bk;S.tab='book';S.view='booking';S.done=null;S.svc=bk.serviceId;S.staff=bk.staffId;S.lock=false;S.date=bk.date;S.time=null;S.step=2;render()}
+ else if(a==='stopmove'){const id=S.moving.id;S.moving=null;S.tab='my';S.found=id;S.view='my';render()}
+ else if(a==='domove'){try{await refresh();const b=await QZ.api.move(tn,S.moving,{date:S.date,start:S.time,staffId:S.slotStaff});S.moving=null;S.done=b.id;S.tab='book';QZ.toast(t('b_moved'));render()}catch(err){QZ.toast(err&&err.message==='net'?t('b_err_net'):t('b_taken'));S.time=null;render()}}
+ else if(a==='unfind'){S.found=null;render()}
+ else if(a==='copylink'&&bk)QZ.copy(QZ.manageUrl(bk.tok));
+ else if(a==='ics'&&bk){const ics=QZ.ics(tn,bk);await QZ.download('qezek-'+bk.code+'.ics',ics)}
+});
+document.addEventListener('submit',async e=>{if(e.target.id!=='ff')return;e.preventDefault();const f=e.target;S.find={code:f.code.value,phone:f.phone.value,err:''};
+ let b=null;try{b=QZ.api.findByCode?await QZ.api.findByCode(tn,f.code.value,f.phone.value):QZ.ops.findByCode(tn,f.code.value,f.phone.value)}catch(err){}
+ if(b)S.found=b.id;else S.find.err=t('b_notfound');render()});
+document.addEventListener('input',e=>{const f=e.target.form;if(f&&f.id==='df')S.form[e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+addEventListener('hashchange',onRoute);addEventListener('popstate',onRoute);
+addEventListener('qz:lang',()=>tn?render():boot());
+addEventListener('storage',async()=>{if(tn&&QZ.mode==='demo'){await refresh();render()}});
+QZ.bindChrome();(QZ.ready||Promise.resolve()).then(boot);
+}
+</script>
+</body>
+</html>
