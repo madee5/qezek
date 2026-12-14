@@ -89,7 +89,7 @@ function shell(view,title,acts,body){
  <div class="bot">${QZ.mode==='demo'?`<span class="demo-pill">${I('shield',14)}Демо: данные в этом браузере</span>`:''}<button class="btn sm ghost" id="out">Выйти</button></div></aside>
  <main><div class="tb"><h1>${title}</h1><div class="acts">${acts||''}</div></div><div id="view" class="rise">${body}</div></main></div>`;
  app.querySelectorAll('[data-mark]').forEach(e=>e.innerHTML=QZ.mark(+e.dataset.mark));QZ.bindChrome();
- $('#out').onclick=()=>{QZ.platform.superLogout();location.hash='';location.reload()};
+ $('#out').onclick=async()=>{await QZ.platform.superLogout();location.hash='';location.reload()};
 }
 
 /* ---------- registry ---------- */
@@ -214,7 +214,7 @@ function loginView(msg){
  app.innerHTML=`<div class="login"><div class="card rise"><div style="display:flex;justify-content:space-between;align-items:center"><span class="logo"><span data-mark="28"></span>QEZEK</span><button class="btn ghost ico sm" data-theme-toggle></button></div>
  <div><h2 style="font-size:24px">Суперадминистратор</h2><p class="mut sm" style="margin-top:6px">Управление барбершопами, подписками и доступом.</p></div>${msg?`<div class="note">${I('shield',16)}<span>${esc(msg)}</span></div>`:''}
  <form id="lf" style="display:grid;gap:12px" novalidate><label class="fld"><span>${QZ.mode==='demo'?'Логин':'Email'}</span><input class="in" name="login" autocomplete="username" autocapitalize="off"></label><label class="fld"><span>Пароль</span><input class="in" name="pw" type="password" autocomplete="current-password"></label><p id="le" role="alert" style="color:var(--red);font-size:13px"></p><button class="btn pri">Войти</button></form>
- ${QZ.mode==='demo'?`<div class="note">${I('shield',16)}<span>Демо-доступ: <b>superadmin</b> / <b>qezek2026</b>. В боевой версии вход по email, роль суперадмина назначается в базе.</span></div>`:''}
+
  <a class="btn sm ghost" href="admin.html">Вход для барбершопа →</a></div></div>`;
  app.querySelectorAll('[data-mark]').forEach(e=>e.innerHTML=QZ.mark(+e.dataset.mark));QZ.bindChrome();
  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;try{await QZ.platform.superLogin(f.login.value,f.pw.value);if(!/\/super-admin\/barbershops\//.test(location.pathname))location.hash='shops';await refresh();route()}catch(err){$('#le').textContent=err.message==='forbidden'?'У этой учётной записи нет прав суперадминистратора':'Неверный логин или пароль'}};

@@ -1,6 +1,4 @@
-/* QEZEK core: i18n, theme, multi-tenant demo store, slots engine, booking ops, notification outbox.
-   DemoAdapter keeps every tenant in its own localStorage key (logical isolation by tenant_id).
-   ApiAdapter describes the REST contract a real backend must implement. */
+/* QEZEK · UI, scheduling and analytics */
 (function(){
 const QZ=window.QZ={};
 const pad=n=>String(n).padStart(2,'0');
@@ -8,8 +6,9 @@ QZ.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 QZ.ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 QZ.parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 QZ.addDays=(s,n)=>{const d=QZ.parse(s);d.setDate(d.getDate()+n);return QZ.ymd(d)};
-QZ.today=()=>QZ.ymd(new Date());
-QZ.nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const shopClock=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Almaty'}));
+QZ.today=()=>QZ.ymd(shopClock());
+QZ.nowMin=()=>{const d=shopClock();return d.getHours()*60+d.getMinutes()};
 QZ.hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 QZ.toMin=t=>{if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+(m||0)};
 QZ.money=n=>Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₸';
@@ -137,11 +136,11 @@ Object.assign(T.ru,{nav_try:"Подключить салон",hero_cta:"Подк
  m_online:'Онлайн-запись',m_more:'Меню',a_month:'Месяц',a_clients_n:'Клиентов',a_repeat:'Повторные визиты',a_repeat_s:'вернулись повторно',a_load_staff:'Загрузка мастеров',
  o_t:'Ссылка для клиентов',o_s:'Разместите её в Instagram, 2ГИС, WhatsApp и Google Картах. Клиент записывается без регистрации.',
  o_qr:'QR-код для стойки и визиток',o_png:'Скачать PNG',o_svg:'Скачать SVG',o_texts:'Готовые тексты',o_preview:'Как видит клиент',
- o_demo_warn:'Сейчас демо-режим: запись по этой ссылке сохранится только в браузере клиента и не попадёт в вашу панель. Чтобы записи приходили с любых телефонов, подключите Supabase (раздел «Статус и архитектура»).',
+ o_demo_warn:'Сейчас демо-режим: запись по этой ссылке сохранится только в браузере клиента и не попадёт в вашу панель. Чтобы записи приходили с любых телефонов, подключите Spring Boot (раздел «Статус и архитектура»).',
  o_share_warn:'Ссылка ведёт на этот артефакт. Чтобы её открыли клиенты, опубликуйте артефакт по ссылке через кнопку «Поделиться» в claude.ai.',
  o_bio:'Для шапки Instagram',o_wa:'Для рассылки в WhatsApp',
  i_not_connected:'Не подключено',i_queue_test:'Формировать тестовые сообщения в очереди',i_how:'Как подключить',
- sys_mode:'Режим данных',sys_mode_demo:'Демо: localStorage этого браузера',sys_mode_sb:'Supabase',sys_sb_off:'Supabase не подключён',
+ sys_mode:'Режим данных',sys_mode_demo:'Демо: localStorage этого браузера',sys_mode_sb:'Spring Boot',sys_sb_off:'Spring Boot не подключён',
  a_dl_fail:'Не удалось сохранить файл',g_system:'Система',brand_line:'«Кезек» — по-казахски «очередь»',a_roles:'Роли и доступ',a_month_rev:'выручка',
 });
 Object.assign(T.kk,{nav_try:"Салонды қосу",hero_cta:"Салонды қосу",hero_note:"Қолма-қол немесе аударыммен төлеу · 15 минутта өзіңіз баптайсыз",su_t:"Салоныңызды қосыңыз",su_s:"Өтінім қалдырыңыз — QEZEK менеджері хабарласып, төлемді қабылдайды және логин мен құпиясөз жібереді.",su_go:"Өтінім жіберу",how1:"Өтінім қалдырып, төлеңіз",how1d:"Қолма-қол немесе аударыммен — менеджер төлемді растап, жазылымды іске қосады.",how2:"Логин мен құпиясөз алыңыз",how2d:"Қолжетімділікті WhatsApp-қа жібереміз. Алғаш кіргенде құпиясөзді ауыстырасыз.",how3:"Баптап, жариялаңыз",how3d:"Шеберлер, қызметтер, бағалар, кесте — 4 қадам. Содан кейін клиенттерге сілтеме дайын.",fl1:"Өтінім",fl1d:"Сіз байланыс қалдырасыз — біз қоңырау шаламыз.",fl2:"Төлем және қолжетімділік",fl2d:"Менеджер есептік жазба құрып, логин мен құпиясөз жібереді.",fl3:"Өз бетінше баптау",fl3d:"Профильді толтырып, жазылу бетін жариялайсыз.",ld_name:"Атыңыз",ld_comment:"Пікір",ld_ok:"Өтінім жіберілді",ld_ok_s:"QEZEK менеджері жұмыс күні ішінде хабарласады.",ld_demo:"Демо: өтінім осы браузердегі суперәкімші панелінде көрінеді.",
@@ -152,11 +151,11 @@ Object.assign(T.kk,{nav_try:"Салонды қосу",hero_cta:"Салонды �
  m_online:'Онлайн-жазылу',m_more:'Мәзір',a_month:'Ай',a_clients_n:'Клиенттер',a_repeat:'Қайта келулер',a_repeat_s:'қайта келді',a_load_staff:'Шеберлердің жүктемесі',
  o_t:'Клиенттерге арналған сілтеме',o_s:'Оны Instagram, 2ГИС, WhatsApp және Google Maps-та орналастырыңыз. Клиент тіркелусіз жазылады.',
  o_qr:'Тіреуге және визиткаға QR-код',o_png:'PNG жүктеу',o_svg:'SVG жүктеу',o_texts:'Дайын мәтіндер',o_preview:'Клиент қалай көреді',
- o_demo_warn:'Қазір демо-режим: бұл сілтеме арқылы жазба тек клиенттің браузерінде сақталады және сіздің панельге түспейді. Жазбалар кез келген телефоннан келуі үшін Supabase қосыңыз («Күйі және архитектура» бөлімі).',
+ o_demo_warn:'Қазір демо-режим: бұл сілтеме арқылы жазба тек клиенттің браузерінде сақталады және сіздің панельге түспейді. Жазбалар кез келген телефоннан келуі үшін Spring Boot қосыңыз («Күйі және архитектура» бөлімі).',
  o_share_warn:'Сілтеме осы артефактқа апарады. Клиенттер ашуы үшін claude.ai-дағы «Бөлісу» батырмасы арқылы артефактты сілтеме бойынша жариялаңыз.',
  o_bio:'Instagram профиліне',o_wa:'WhatsApp таратылымына',
  i_not_connected:'Қосылмаған',i_queue_test:'Кезекте сынақ хабарламаларын құру',i_how:'Қалай қосуға болады',
- sys_mode:'Деректер режимі',sys_mode_demo:'Демо: осы браузердің localStorage',sys_mode_sb:'Supabase',sys_sb_off:'Supabase қосылмаған',
+ sys_mode:'Деректер режимі',sys_mode_demo:'Демо: осы браузердің localStorage',sys_mode_sb:'Spring Boot',sys_sb_off:'Spring Boot қосылмаған',
  a_dl_fail:'Файлды сақтау мүмкін болмады',g_system:'Жүйе',brand_line:'QEZEK — «кезек» сөзінен',a_roles:'Рөлдер мен рұқсаттар',a_month_rev:'табыс',
 });
 function lsGet(k){try{const v=localStorage.getItem(k);return v==null?null:JSON.parse(v)}catch(e){return MEM[k]??null}}
@@ -203,75 +202,15 @@ QZ.avatar=seed=>{let h=7;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>
 QZ.photo=s=>s.photo||QZ.avatar(s.id+s.name);
 QZ.resizeImage=(file,max=320,square=true)=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');let sx=0,sy=0,sw=im.width,sh=im.height;if(square){const sz=Math.min(sw,sh);sx=(sw-sz)/2;sy=(sh-sz)/2;sw=sh=sz}const k=Math.min(1,max/Math.max(sw,sh));c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
 
-/* ---------- multi-tenant demo store ---------- */
-/* old saved data keeps loading: fill fields added in later versions */
-function migrate(t){for(const b of t.bookings)if(!b.tok)b.tok=QZ.token();for(const s of t.services)if(s.desc==null)s.desc='';for(const m of t.staff)if(m.bio==null)m.bio='';t.outbox=t.outbox||[];const st=t.settings;for(const k of['owner','whatsapp','instagram','telegram','logo'])if(st[k]==null)st[k]='';if(!Array.isArray(st.photos))st.photos=[];return t}
-const REG='qz:v1:tenants',TK=id=>'qz:v1:tenant:'+id;
-const week=(from,to,off=[0])=>[0,1,2,3,4,5,6].map(d=>({on:!off.includes(d),from,to,bf:'',bt:''}));
-function rng(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
 function blankSettings(o){return Object.assign({publicId:'',owner:'',whatsapp:'',instagram:'',telegram:'',logo:'',photos:[],name:'',slug:'',city:'Астана',address:'',phone:'',desc:'',open:'09:00',close:'21:00',step:30,notice:1,horizon:30,autoConfirm:true,cancelH:3,lang:'ru',plan:'pro',
  integrations:{whatsapp:{enabled:false,phoneId:'',token:''},telegram:{enabled:false,token:'',chat:''}},
  templates:{created:'Здравствуйте, {name}! Вы записаны в {salon} на {date} в {time}: {service}, мастер {master}. Код записи {code}. Отменить или перенести: {link}',
   cancelled:'{name}, ваша запись в {salon} на {date} в {time} отменена. Записаться снова: {link}',
   moved:'{name}, ваша запись перенесена на {date} в {time}, мастер {master}. Код {code}.',
   reminder:'Напоминаем: сегодня в {time} вас ждёт {master} в {salon}, {address}.'}},o)}
-function seedTenant(kind){
- const id='t_'+QZ.uid();const R=rng(kind==='barber'?42:77);
- const barber=kind==='barber';
- const settings=blankSettings(barber?{publicId:'a8f2k9',owner:'Ерлан Сапаров',whatsapp:'77011234567',instagram:'barber.britva',name:'Barber Britva',slug:'britva-astana',city:'Астана',address:'пр. Мангилик Ел, 25',phone:'77011234567',desc:'Мужские стрижки и уход за бородой',open:'10:00',close:'21:00'}
-  :{publicId:'c9d5p2',owner:'Динара Ахметова',instagram:'lotus.beauty.almaty',name:'Lotus Beauty',slug:'lotus-almaty',city:'Алматы',address:'ул. Сатпаева, 30а',phone:'77071234567',desc:'Стрижки, окрашивание и маникюр',open:'09:00',close:'20:00',autoConfirm:false});
- const services=(barber?[['Мужская стрижка','Стрижки',45,6000],['Стрижка + борода','Стрижки',75,9000],['Оформление бороды','Борода',30,4000],['Детская стрижка','Стрижки',30,4500],['Камуфляж седины','Уход',30,5000],['Королевское бритьё','Борода',45,6500]]
-  :[['Женская стрижка','Волосы',60,8000],['Окрашивание в один тон','Волосы',120,18000],['Укладка','Волосы',45,6000],['Маникюр с покрытием','Ногти',90,7000],['Педикюр','Ногти',90,9000],['Брови: коррекция и окрашивание','Брови',45,5000]])
-  .map(([name,cat,dur,price],i)=>({id:'s_'+QZ.uid(),name,cat,dur,price,online:true,desc:(barber?['Консультация, мытьё головы, стрижка ножницами и машинкой, укладка.','Стрижка и полное оформление бороды с горячим полотенцем.','Форма бороды и усов, контур опасной бритвой.','Для мальчиков до 12 лет.','Тонирование седины за 10 минут, естественный оттенок.','Бритьё опасной бритвой с распариванием и уходом.']:['Стрижка с мытьём и укладкой феном.','Стойкое окрашивание по всей длине, уход после.','Укладка на брашинг или локоны.','Аппаратный маникюр и покрытие гель-лаком.','Аппаратный педикюр, покрытие по желанию.','Коррекция формы и окрашивание хной или краской.'])[i]||''}));
- const staffN=barber?[['Арман','Топ-барбер'],['Даурен','Барбер'],['Тимур','Барбер'],['Санжар','Младший барбер']]:[['Айгерим','Стилист'],['Динара','Колорист'],['Мадина','Мастер маникюра']];
- const colors=['#C4F36B','#7AA7FF','#FFB86B','#E58BFF','#6BE3D4'];
- const staff=staffN.map(([name,role],i)=>{const st={id:'m_'+QZ.uid()+i,name,role,bio:'',phone:'',color:colors[i],active:true,photo:'',
-  services:services.filter((s,j)=>barber||(i===2?s.cat!=='Волосы':s.cat==='Волосы'||(i===0&&s.cat==='Брови'))).map(s=>s.id),
-  schedule:week(settings.open,settings.close,i%2?[1]:[0]),off:[]};st.schedule.forEach(d=>{d.bf='14:00';d.bt='15:00'});return st});
- const names=barber?['Ерлан','Нурлан','Азамат','Алихан','Бекзат','Данияр','Максат','Олжас','Руслан','Ержан','Асхат','Ильяс','Канат','Марат','Тимур','Әли','Дмитрий','Сергей']:['Аружан','Айдана','Камила','Жанна','Мадина','Асель','Дана','Алия','Гульнара','Әсем','Екатерина','Анна','Лаура','Сабина'];
- const clients=names.map((n,i)=>({id:'c_'+QZ.uid()+i,name:n,phone:'77'+String(Math.floor(R()*1e9)).padStart(9,'0').replace(/^./,d=>'0157'[Math.floor(R()*4)]),note:'',created:QZ.addDays(QZ.today(),-60+i)}));
- const bookings=[];const t0=QZ.today();
- for(let d=-30;d<=7;d++){const date=QZ.addDays(t0,d);const wd=QZ.parse(date).getDay();
-  for(const m of staff){const sch=m.schedule[wd];if(!sch.on)continue;let t=QZ.toMin(sch.from);const end=QZ.toMin(sch.to);
-   while(t<end){const fill=d<0?.62:d===0?.55:.35-d*.03;const sid=m.services[Math.floor(R()*m.services.length)];const s=services.find(x=>x.id===sid);
-    if(t+s.dur>end)break;if(sch.bf&&t<QZ.toMin(sch.bt)&&t+s.dur>QZ.toMin(sch.bf)){t=QZ.toMin(sch.bt);continue}
-    if(R()<fill){const c=clients[Math.floor(R()*clients.length)];let status='confirmed';
-     if(d<0||(d===0&&t+s.dur<QZ.nowMin()))status=R()<.08?'noshow':R()<.06?'cancelled':'done';else if(!settings.autoConfirm&&R()<.4)status='pending';
-     bookings.push({id:'b_'+QZ.uid()+bookings.length,code:QZ.code(),tok:QZ.token(),tenant:id,clientId:c.id,staffId:m.id,serviceId:s.id,date,start:t,dur:s.dur,price:s.price,status,source:R()<.6?'online':'admin',note:'',created:Date.now()});t+=s.dur}
-    else t+=settings.step}}}
- return{id,settings,services,staff,clients,bookings,outbox:[]};
-}
-const Demo={
- kind:'demo',
- registry(){let r=lsGet(REG);if(!r||!r.length){const a=seedTenant('barber'),b=seedTenant('beauty');[a,b].forEach(t=>lsSet(TK(t.id),t));r=[a,b].map(t=>({id:t.id,slug:t.settings.slug,publicId:t.settings.publicId,name:t.settings.name,city:t.settings.city}));lsSet(REG,r);lsSet('qz:v1:current',a.id)}return r},
- bySlug(key){const r=this.registry();return r.find(x=>x.publicId===key)||r.find(x=>x.slug===key)||null},
- publicIdTaken(id){return this.registry().some(x=>x.publicId===id)},
- slugFree(slug,except){return !!slug&&!this.registry().some(x=>x.slug===slug&&x.id!==except)},
- load(id){const t=lsGet(TK(id));return t&&t.id===id?migrate(t):null},
- save(t){lsSet(TK(t.id),t);const r=this.registry();const e=r.find(x=>x.id===t.id);if(e){e.slug=t.settings.slug;e.publicId=t.settings.publicId;e.name=t.settings.name;e.city=t.settings.city;lsSet(REG,r)}},
- create({name,city,phone,slug}){const t={id:'t_'+QZ.uid(),settings:blankSettings({name,city,phone:QZ.normPhone(phone),slug}),services:[],staff:[],clients:[],bookings:[],outbox:[]};
-  lsSet(TK(t.id),t);const r=this.registry();r.push({id:t.id,slug,name,city});lsSet(REG,r);return t},
- reset(){for(const x of this.registry())lsDel(TK(x.id));lsDel(REG);lsDel('qz:v1:current');lsDel('qz:v1:platform');lsDel('qz:v1:session');lsDel('qz:v1:super');return this.registry()},
- current(){const r=this.registry();const c=lsGet('qz:v1:current');return(r.find(x=>x.id===c)||r[0]).id},
- setCurrent(id){lsSet('qz:v1:current',id)},
-};
-QZ.store=Demo;
-QZ._ls={get:lsGet,set:lsSet,del:lsDel};QZ._blankSettings=blankSettings;
+QZ._blankSettings=blankSettings;
+
 QZ.defaultTemplates=blankSettings({}).templates;
-/* REST contract for the real backend (ApiAdapter). Every route is scoped to the tenant from the JWT; tenant_id is never taken from the client. */
-/* ТЗ 5.3 → реализация на Supabase (PostgREST RPC /rest/v1/rpc/<функция>; доступ проверяет база) */
-QZ.API=[
- ['GET','/api/v1/public/shops/{publicId}','rpc public_salon(p_slug=publicId): сведения, флаги published/open'],
- ['GET','/api/v1/public/shops/{publicId}/masters','там же: staff (только активные мастера)'],
- ['GET','/api/v1/public/shops/{publicId}/services','там же: services (только онлайн-услуги)'],
- ['GET','/api/v1/public/shops/{publicId}/slots','там же: busy + графики; свободное время считает клиент, база перепроверяет при записи'],
- ['POST','/api/v1/public/shops/{publicId}/bookings','rpc public_create_booking: booking_open(), мастер и услуга этого барбершопа, EXCLUDE'],
- ['GET','/api/v1/admin/online-booking','rpc shop_online_booking: publicId, bookingUrl, статусы, bookingAvailable'],
- ['GET','/api/v1/admin/online-booking/qr','QR строится в браузере из bookingUrl (хранить не нужно)'],
- ['POST','/api/v1/admin/shop/publish','rpc shop_publish(p_on=true): 8 условий из 3.4'],
- ['PATCH','/api/v1/super-admin/barbershops/{id}/online-booking','rpc sa_set_booking (только суперадмин)'],
- ['POST','(суперадмин) создать барбершоп','Edge Function qezek-admin: Auth-пользователь + sa_create_shop → public_id'],
-];
 
 /* ---------- scheduling engine ---------- */
 const LIVE=b=>b.status!=='cancelled'&&b.status!=='noshow';
@@ -321,19 +260,11 @@ QZ.ops={
 QZ.render=(tpl,t,b)=>{const c=t.clients.find(x=>x.id===b.clientId)||{},m=t.staff.find(x=>x.id===b.staffId)||{},s=t.services.find(x=>x.id===b.serviceId)||{};
  const v={name:c.name,salon:t.settings.name,date:QZ.fmtDate(b.date),time:QZ.hm(b.start),service:s.name,master:m.name,code:b.code,address:t.settings.address,link:b.tok?QZ.manageUrl(b.tok):QZ.publicUrl(t.settings.publicId)};
  return String(tpl||'').replace(/\{(\w+)\}/g,(_,k)=>v[k]??'')};
-QZ.channels={
- whatsapp:{label:'WhatsApp',send:(cfg,to,text)=>({status:'demo',request:{url:`https://graph.facebook.com/v20.0/${cfg.phoneId||'{phone_number_id}'}/messages`,body:{messaging_product:'whatsapp',to,type:'text',text:{body:text}}}})},
- telegram:{label:'Telegram',send:(cfg,to,text)=>({status:'demo',request:{url:'https://api.telegram.org/bot{token}/sendMessage',body:{chat_id:to||'{chat_id}',text}}})},
-};
-QZ.notify=(t,ev,b)=>{if(QZ.mode==='supabase')return;/* on the server a DB trigger fills message_outbox */const ig=t.settings.integrations||{};const c=t.clients.find(x=>x.id===b.clientId)||{};
- for(const ch of Object.keys(QZ.channels)){if(!ig[ch]||!ig[ch].enabled)continue;
-  const text=QZ.render(t.settings.templates[ev],t,b);const r=QZ.channels[ch].send(ig[ch],c.phone,text);
-  t.outbox.unshift({id:QZ.uid(),ts:Date.now(),channel:ch,event:ev,to:c.phone,text,status:r.status,request:r.request});}
- t.outbox=t.outbox.slice(0,100)};
+QZ.notify=()=>{};
 
 /* ---------- config, mode, public links ---------- */
 QZ.cfg=window.QEZEK_CONFIG||{};
-QZ.mode=QZ.cfg.supabaseUrl&&QZ.cfg.supabaseAnonKey?'supabase':'demo';
+QZ.mode='rest';
 QZ.inSandbox=/claudeusercontent|claude\.ai/.test(location.hostname)||location.protocol==='blob:';
 /* individual shop link: built only from the immutable publicId, so renaming the shop never breaks printed QR codes */
 const localBook=()=>{try{return new URL('book.html',location.href).href}catch(e){return'book.html'}};
@@ -342,7 +273,7 @@ QZ.masterUrl=(pid,mid)=>QZ.cfg.shopUrl&&!QZ.cfg.shopUrl.includes('#')?QZ.publicU
 QZ.manageUrl=tok=>QZ.cfg.manageUrl?QZ.cfg.manageUrl.replace('{token}',tok):localBook()+'#m-'+tok;
 QZ.newPublicId=taken=>{const a='abcdefghjkmnpqrstuvwxyz23456789';for(;;){const r=new Uint8Array(6);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<6;i++)r[i]=Math.random()*256}const id=[...r].map(x=>a[x%a.length]).join('');if(/[a-z]/.test(id)&&/\d/.test(id)&&!(taken&&taken(id)))return id}};
 QZ.localBookUrl=hash=>'book.html#'+hash;
-/* write-through hook: demo = nothing to do (already saved to localStorage); supabase = backend.js replaces it */
+/* write-through hook: demo = nothing to do (already saved to localStorage); rest = backend.js replaces it */
 QZ.remote=()=>{};
 /* semantic saves used by the admin panel (one place to switch storage) */
 /* each call returns the server write (Promise) so a flow can await it; QZ.flush waits for all pending writes */
@@ -356,15 +287,6 @@ QZ.sync={
  removeService(t,id){QZ.store.save(t);return track(QZ.remote('removeService',t,{id}))},
  client(t,c){QZ.store.save(t);return track(QZ.remote('client',t,{client:c}))},
  local(t){QZ.store.save(t)},
-};
-/* async facade for the public booking page: same calls for demo and Supabase */
-QZ.api={
- async salon(slug){const r=QZ.store.bySlug(slug);const t=r?QZ.store.load(r.id):null;if(t)QZ.api._mark(t);return t},
- _mark(t){const a=QZ._acc&&QZ._acc(t.id);t._open=a?QZ.gate(t,a).ok:true;t._published=a?(a.pub==='PUBLISHED'&&a.profile==='COMPLETED'):true;return t},
- async byToken(tok){for(const r of QZ.store.registry()){const t=QZ.store.load(r.id);const b=t&&QZ.ops.findByToken(t,tok);if(b)return{t:QZ.api._mark(t),b}}return null},
- async create(t,args){return QZ.ops.create(t,{...args,source:'online'})},
- async cancel(t,b){return QZ.ops.cancel(t,b.id)},
- async move(t,b,patch){return QZ.ops.update(t,b.id,patch)},
 };
 
 /* ---------- analytics ---------- */
@@ -415,19 +337,8 @@ QZ.mark=(sz=28)=>`<svg class="mark" width="${sz}" height="${sz}" viewBox="0 0 32
 document.querySelectorAll('[data-mark]').forEach(e=>e.innerHTML=QZ.mark(+e.dataset.mark||28));
 QZ.applyTheme();
 
-/* =====================================================================
-   PLATFORM: superadmin creates accounts, shop admin sets the shop up.
-   Independent parameters per shop: profile (NOT_COMPLETED/COMPLETED),
-   publication (DRAFT/PUBLISHED), subscription (ACTIVE/EXPIRED, from dates),
-   access (FULL_ACCESS/READ_ONLY/BLOCKED). Demo keeps it in localStorage;
-   backend.js replaces QZ.platform / QZ.account with Supabase calls.
-   ===================================================================== */
-const PK='qz:v1:platform',SK='qz:v1:session',SUK='qz:v1:super',L=QZ._ls;
-const nowISO=()=>new Date().toISOString();
-QZ.hash=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('qezek:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'plain:'+s}};
-QZ.tempPassword=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=new Uint8Array(10);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<10;i++)r[i]=Math.random()*256}return[...r].map(x=>a[x%a.length]).join('').replace(/^(.{4})(.{3})/,'$1-$2-')};
 QZ.addMonths=(ymd,m)=>{const d=QZ.parse(ymd);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return QZ.addDays(QZ.ymd(d),-1)};
-QZ.subStatus=a=>a&&a.subEnd&&a.subEnd>=QZ.today()?'ACTIVE':'EXPIRED';
+QZ.subStatus=a=>a&&a.subStart<=QZ.today()&&a.subEnd&&a.subEnd>=QZ.today()?'ACTIVE':'EXPIRED';
 QZ.daysLeft=a=>a&&a.subEnd?Math.round((QZ.parse(a.subEnd)-QZ.parse(QZ.today()))/864e5):0;
 QZ.stage=a=>!a.firstLoginAt?'AWAITING_LOGIN':a.profile==='COMPLETED'?'COMPLETED':'IN_SETUP';
 QZ.shopTitle=(a,t)=>(t&&t.settings&&t.settings.name)||('Барбершоп №'+a.num);
@@ -448,7 +359,7 @@ QZ.publishChecks=(t,a)=>{const p=Object.fromEntries(QZ.profileChecks(t).map(x=>[
   ['services','Добавлена хотя бы одна активная услуга',t.services.some(v=>v.online)],['link','Мастер связан с услугами',act.some(m=>m.services.some(id=>t.services.some(v=>v.id===id&&v.online)))],
   ['schedule','Настроено расписание мастеров',p.schedule],['sub','Подписка активна',QZ.subStatus(a)==='ACTIVE'],['edit','Есть право редактирования',a.access==='FULL_ACCESS'],
   ['enabled','Онлайн-запись не отключена суперадминистратором',!a.bookingDisabled]].map(([k,l,ok])=>({k,l,ok:!!ok}))};
-/* 5.4: the same shape as GET /api/v1/admin/online-booking */
+/* 5.4: the same shape as GET /api/shop/online */
 QZ.onlineStatus=(t,a)=>({barbershopId:+a.num,publicId:t.settings.publicId,bookingUrl:QZ.publicUrl(t.settings.publicId),profileStatus:a.profile,publicationStatus:a.pub,
  subscriptionStatus:QZ.subStatus(a),onlineBookingEnabled:!a.bookingDisabled,bookingAvailable:QZ.gate(t,a).ok,publishedAt:a.publishedAt||null});
 /* salon hours per weekday = union of active masters' schedules */
@@ -479,71 +390,4 @@ QZ.share=async(url,title)=>{if(navigator.share&&!QZ.inSandbox){try{await navigat
  <div style="display:grid;gap:8px"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}" target="_blank" rel="noopener">Telegram</a><button class="btn" id="shc">${QZ.icon('copy',16)}${QZ.esc(QZ.t('a_copy'))}</button></div>
  <div class="acts"><button class="btn pri" data-close>${QZ.esc(QZ.t('a_close'))}</button></div>`,(m)=>{m.querySelector('#shc').onclick=()=>QZ.copy(url)})};
 
-function pf(){let p=L.get(PK);if(!p||!p.accounts){p={seq:122,accounts:{},leads:[],superHash:null};}
- // every shop in the registry gets an account (also shops created before this version)
- let changed=false;
- const regAll=QZ.store.registry();
- for(const r of regAll){if(r.publicId)continue;const t=QZ.store.load(r.id);if(!t)continue;if(!t.settings.publicId)t.settings.publicId=QZ.newPublicId(id=>regAll.some(x=>x.publicId===id));r.publicId=t.settings.publicId;L.set('qz:v1:tenant:'+t.id,t);L.set('qz:v1:tenants',regAll)}
- for(const r of QZ.store.registry()){if(p.accounts[r.id])continue;p.seq++;const num=String(p.seq).padStart(6,'0');
-  const start=QZ.addDays(QZ.today(),-20);p.accounts[r.id]={tenantId:r.id,num,login:'barber_'+num,pwHash:null,demoPassword:'demo'+num.slice(-4),mustChange:false,role:'SHOP_ADMIN',
-   createdAt:new Date(Date.now()-25*864e5).toISOString(),firstLoginAt:new Date(Date.now()-24*864e5).toISOString(),lastLoginAt:null,profile:'COMPLETED',setupStep:4,setupCompletedAt:new Date(Date.now()-23*864e5).toISOString(),
-   pub:'PUBLISHED',publishedAt:new Date(Date.now()-23*864e5).toISOString(),subStart:start,subEnd:QZ.addMonths(start,1),access:'FULL_ACCESS',bookingDisabled:false,
-   payments:[{id:QZ.uid(),ts:new Date(Date.now()-25*864e5).toISOString(),amount:12990,method:'transfer',months:1,from:start,to:QZ.addMonths(start,1),comment:'Демо-оплата'}],accessLog:[]};changed=true}
- if(!p.seeded){p.seeded=true;changed=true;
-  // one fresh account that waits for its first login, as in the spec
-  const r=mkShop(p,{amount:12990,method:'cash',months:1,start:QZ.today(),comment:'Демо: ожидает первичного входа'});r.acc.demoPassword=r.password;r.acc.pwHash='plain:'+r.password;}
- if(changed)L.set(PK,p);return p}
-function savePf(p){L.set(PK,p)}
-function mkShop(p,{amount,method,months,start,comment}){
- p.seq++;const num=String(p.seq).padStart(6,'0');const login='barber_'+num;const password=QZ.tempPassword();
- const reg=L.get('qz:v1:tenants')||[];const publicId=QZ.newPublicId(id=>reg.some(x=>x.publicId===id));
- const t={id:'t_'+QZ.uid(),settings:QZ._blankSettings({name:'',slug:'barber-'+num,publicId,city:'',phone:''}),services:[],staff:[],clients:[],bookings:[],outbox:[]};
- L.set('qz:v1:tenant:'+t.id,t);reg.push({id:t.id,slug:t.settings.slug,publicId,name:'',city:'',num});L.set('qz:v1:tenants',reg);
- const from=start||QZ.today(),to=QZ.addMonths(from,+months||1);
- const acc={tenantId:t.id,num,login,pwHash:null,mustChange:true,role:'SHOP_ADMIN',createdAt:nowISO(),firstLoginAt:null,lastLoginAt:null,profile:'NOT_COMPLETED',setupStep:0,setupCompletedAt:null,
-  pub:'DRAFT',publishedAt:null,subStart:from,subEnd:to,access:'FULL_ACCESS',bookingDisabled:false,
-  payments:[{id:QZ.uid(),ts:nowISO(),amount:+amount||0,method,months:+months||1,from,to,comment:comment||''}],accessLog:[{ts:nowISO(),field:'account',from:'',to:'ACTIVE · FULL_ACCESS',note:'Учётная запись создана'}]};
- p.accounts[t.id]=acc;return{acc,password,t}}
-const accOf=tid=>pf().accounts[tid]||null;
-QZ._acc=accOf;
-const logAccess=(a,field,from,to,note)=>a.accessLog.unshift({ts:nowISO(),field,from:String(from),to:String(to),note:note||''});
-
-/* ---- superadmin API (async: the Supabase version talks to the server) ---- */
-QZ.platform={
- async superLogin(login,pw){const p=pf();if(!p.superHash)p.superHash=await QZ.hash('qezek2026');savePf(p);if(login.trim()!=='superadmin'||await QZ.hash(pw)!==p.superHash)throw new Error('bad_credentials');L.set(SUK,{ts:Date.now()});return true},
- superSession(){const s=L.get(SUK);return!!(s&&Date.now()-s.ts<12*3600e3)},
- superLogout(){L.del(SUK)},
- async list(){const p=pf();return Object.values(p.accounts).map(a=>({acc:a,t:QZ.store.load(a.tenantId)})).filter(x=>x.t).sort((x,y)=>y.acc.num.localeCompare(x.acc.num))},
- async get(tid){const a=accOf(tid);return a?{acc:a,t:QZ.store.load(tid)}:null},
- async createShop(form){const p=pf();const r=mkShop(p,form);r.acc.pwHash=await QZ.hash(r.password);savePf(p);return{tenantId:r.t.id,num:r.acc.num,login:r.acc.login,password:r.password,subEnd:r.acc.subEnd,publicId:r.t.settings.publicId,bookingUrl:QZ.publicUrl(r.t.settings.publicId)}},
- async addPayment(tid,{amount,method,months,comment}){const p=pf();const a=p.accounts[tid];const active=QZ.subStatus(a)==='ACTIVE';
-  const from=active?QZ.addDays(a.subEnd,1):QZ.today();const to=QZ.addMonths(from,+months||1);
-  a.payments.unshift({id:QZ.uid(),ts:nowISO(),amount:+amount||0,method,months:+months||1,from,to,comment:comment||''});
-  if(!active)a.subStart=from;logAccess(a,'subscription',a.subEnd,to,'Продление');a.subEnd=to;savePf(p);return a},
- async setAccess(tid,mode,note){const p=pf();const a=p.accounts[tid];if(a.access===mode)return a;logAccess(a,'access',a.access,mode,note);a.access=mode;savePf(p);return a},
- async setBookingDisabled(tid,flag,note){const p=pf();const a=p.accounts[tid];logAccess(a,'online_booking',a.bookingDisabled?'OFF':'ON',flag?'OFF':'ON',note);a.bookingDisabled=!!flag;savePf(p);return a},
- async resetPassword(tid){const p=pf();const a=p.accounts[tid];const pw=QZ.tempPassword();a.pwHash=await QZ.hash(pw);a.mustChange=true;delete a.demoPassword;logAccess(a,'password','','temporary','Пароль сброшен');savePf(p);return pw},
- async leads(){return pf().leads},
- async addLead(f){const p=pf();p.leads.unshift({id:QZ.uid(),ts:nowISO(),status:'new',...f});savePf(p);return true},
- async setLead(id,status){const p=pf();const l=p.leads.find(x=>x.id===id);if(l)l.status=status;savePf(p)},
- demoAccounts(){return Object.values(pf().accounts).filter(a=>a.demoPassword).map(a=>({login:a.login,password:a.demoPassword,name:QZ.shopTitle(a,QZ.store.load(a.tenantId))}))},
-};
-
-/* ---- shop admin account API ---- */
-QZ.account={
- async login(login,pw){const p=pf();const a=Object.values(p.accounts).find(x=>x.login===String(login).trim().toLowerCase());if(!a)throw new Error('bad_credentials');
-  const h=await QZ.hash(pw);const ok=a.pwHash?(a.pwHash===h||a.pwHash==='plain:'+pw):(a.demoPassword===pw);if(!ok)throw new Error('bad_credentials');
-  if(a.access==='BLOCKED')throw new Error('blocked');
-  if(!a.firstLoginAt)a.firstLoginAt=nowISO();a.lastLoginAt=nowISO();savePf(p);L.set(SK,{tenantId:a.tenantId,ts:Date.now()});QZ.store.setCurrent(a.tenantId);return a},
- session(){const s=L.get(SK);if(!s)return null;const a=accOf(s.tenantId);if(!a){L.del(SK);return null}return a},
- logout(){L.del(SK)},
- current(){return this.session()},
- async changePassword(pw){const p=pf();const s=L.get(SK);const a=p.accounts[s.tenantId];a.pwHash=await QZ.hash(pw);a.mustChange=false;delete a.demoPassword;logAccess(a,'password','temporary','changed','Пароль изменён администратором');savePf(p);return a},
- async saveStep(tid,step){const p=pf();const a=p.accounts[tid];a.setupStep=Math.max(a.setupStep||0,step);savePf(p);return a},
- async completeSetup(t){const miss=QZ.profileChecks(t).filter(x=>!x.ok);if(miss.length)throw new Error('incomplete:'+miss.map(x=>x.l).join(', '));const p=pf();const a=p.accounts[t.id];a.profile='COMPLETED';a.setupStep=4;a.setupCompletedAt=a.setupCompletedAt||nowISO();savePf(p);return a},
- async publish(t){const p=pf();const a=p.accounts[t.id];const miss=QZ.publishChecks(t,a).filter(x=>!x.ok);if(miss.length)throw new Error('incomplete:'+miss.map(x=>x.l).join(', '));
-  if(a.profile!=='COMPLETED'){a.profile='COMPLETED';a.setupCompletedAt=a.setupCompletedAt||nowISO()}a.pub='PUBLISHED';a.publishedAt=nowISO();savePf(p);return a},
- async unpublish(t){const p=pf();const a=p.accounts[t.id];a.pub='DRAFT';savePf(p);return a},
- async onlineStatus(t){return QZ.onlineStatus(t,accOf(t.id))},
-};
 })();

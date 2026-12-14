@@ -32,7 +32,7 @@ h2.t{font-size:clamp(28px,4vw,42px);max-width:720px}
 @media(max-width:560px){.top .login,.top .seg{display:none}}
 .dbar{background:color-mix(in srgb,var(--amber) 12%,var(--bg));color:var(--amber);font-size:13px;font-weight:600;text-align:center;padding:6px 16px}
 </style>
-<div class="dbar" data-i="demo_banner"></div>
+
 <header class="top"><div class="w">
   <a class="logo" href="#"><span data-mark="28"></span>QEZEK</a>
   <nav><a href="#features" data-i="nav_features"></a><a href="#pricing" data-i="nav_pricing"></a><a href="#faq" data-i="nav_faq"></a></nav>
@@ -74,7 +74,7 @@ h2.t{font-size:clamp(28px,4vw,42px);max-width:720px}
   <div class="brandline"><span data-mark="18"></span><span data-i="brand_line"></span></div>
   <h1 data-i="hero_t"></h1>
   <p class="s" data-i="hero_s"></p>
-  <div class="ctas"><a class="btn pri" href="#signup" data-i="hero_cta"></a><a class="btn" id="demoBook" href="book.html" data-i="hero_demo"></a><a class="btn ghost" href="admin.html" data-i="hero_admin"></a></div>
+  <div class="ctas"><a class="btn pri" href="#signup" data-i="hero_cta"></a><a class="btn" id="demoBook" href="#example"></a><a class="btn ghost" href="admin.html" data-i="hero_admin"></a></div>
   <p class="note" data-i="hero_note"></p>
   <div class="mock" aria-label="Превью панели">
     <div class="bar"><b id="mkName"></b><span class="badge ok"><span class="dot"></span><span id="mkDate"></span></span><span class="mut sm" style="margin-left:auto">admin.html · <span data-i="m_cal"></span></span></div>
@@ -182,8 +182,15 @@ function render(){
  mock();
 }
 function mock(){
- const reg=QZ.store.registry();const tn=reg[0]&&QZ.store.load(reg[0].id);if(!tn||QZ.mode!=='demo'){document.querySelector('.mock').hidden=true;document.getElementById('demoBook').hidden=true;return}
- document.getElementById('demoBook').href='book.html#'+(tn.settings.publicId||tn.settings.slug);
+ // Synthetic calendar preview. Never load customer data on the landing page.
+ document.querySelector('.mock').id='example';
+ document.getElementById('demoBook').textContent=QZ.lang==='kk'?'Күнтізбе үлгісі':'Пример календаря';
+ const staffNames=['Али','Айдана','Аян','Дана'];
+ const tn={settings:{name:'QEZEK Studio',open:'09:00',close:'20:00'},
+  staff:staffNames.map((name,id)=>({id,name,color:['#C4F36B','#7AA7FF','#FFB86B','#E58BFF'][id],active:true})),
+  clients:['Арман','Дина','Айбек','Алия','Самат','Алина','Ильяс','Адель'].map((name,id)=>({id,name})),
+  services:[{id:1,name:QZ.lang==='kk'?'Шаш қию':'Стрижка'}],
+  bookings:[540,630,570,690,795,750,870,810].map((start,i)=>({date:QZ.today(),start,staffId:i%4,clientId:i,serviceId:1,dur:75,price:5000,status:'confirmed'}))};
  document.getElementById('mkName').textContent=tn.settings.name;
  const d=QZ.today();document.getElementById('mkDate').textContent=QZ.fmtDate(d,{weekday:'long',day:'numeric',month:'long'});
  const day=tn.bookings.filter(b=>b.date===d&&QZ.LIVE(b));
