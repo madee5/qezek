@@ -231,8 +231,8 @@ function shell(){
  $('#nav').innerHTML=GROUPS.map(([g,items])=>{const vis=items.filter(([k])=>allowed(k));return vis.length?(g?`<div class="grp">${esc(t(g))}</div>`:'')+vis.map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${svg(k)}<span>${esc(t(l))}</span>${k==='cal'&&pend?`<span class="cnt">${pend}</span>`:''}</a>`).join(''):''}).join('');
  $('#tabbar').innerHTML=['dash','cal','online','clients'].filter(allowed).map(k=>`<a href="#${k}" class="${k===view?'on':''}">${svg(k,22)}<span>${esc(t('m_'+k))}</span></a>`).join('')+`<button id="tbMore">${I('menu',22)}<span>${esc(t('m_more'))}</span></button>`;
  $('#tbMore').onclick=openSide;
- $('#modeBox').className='mode'+(QZ.mode==='supabase'?' live':'');
- $('#modeBox').innerHTML=QZ.mode==='supabase'?`${I('shield',16)}<span>${esc(t('sys_mode_sb'))} · ${esc(role())}</span>`:`${I('shield',16)}<span>${esc(t('demo_banner'))}</span>`;
+ $('#modeBox').className='mode'+(QZ.mode==='rest'?' live':'');
+ $('#modeBox').innerHTML=QZ.mode==='rest'?`${I('shield',16)}<span>${esc(t('sys_mode_sb'))} · ${esc(role())}</span>`:`${I('shield',16)}<span>${esc(t('demo_banner'))}</span>`;
 }
 $('#burger').innerHTML=I('menu',20);
 $('#tSel').addEventListener('change',async e=>{if(QZ.backend)await QZ.backend.open(e.target.value);else QZ.store.setCurrent(e.target.value);load();render()});
@@ -387,9 +387,9 @@ function online(){
  ${ms.length?`<div class="card pn"><h3>Ссылки на мастеров</h3><p class="mut sm" style="margin:-6px 0 10px">Клиент сразу попадает к выбранному мастеру.</p>${ms.map(m=>{const u=QZ.masterUrl(pid,m.id);return`<div class="rw"><img class="ava" src="${QZ.photo(m)}" width="32" height="32" alt=""><div class="tx"><b>${esc(m.name)}</b><span style="font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere">${esc(u)}</span></div><button class="btn sm" data-copy="${esc(u)}">${I('copy',14)}</button></div>`}).join('')}</div>`:''}
  <div class="card pn"><h3>${esc(t('o_texts'))}</h3><div class="txt"><span class="mut sm" style="font-weight:650">${esc(t('o_bio'))}</span><div>${esc(bio)}</div><button class="btn sm" data-copy="${esc(bio)}" style="justify-self:start">${I('copy',15)}${esc(t('a_copy'))}</button></div>
   <div class="txt"><span class="mut sm" style="font-weight:650">${esc(t('o_wa'))}</span><div>${esc(wa)}</div><button class="btn sm" data-copy="${esc(wa)}" style="justify-self:start">${I('copy',15)}${esc(t('a_copy'))}</button></div></div>
- <details class="card pn"><summary style="cursor:pointer;font-weight:700">Статусы для разработчика (GET /api/v1/admin/online-booking)</summary><pre id="apiJson" style="margin-top:12px">${esc(JSON.stringify(st,null,2))}</pre></details></div>
+ <details class="card pn"><summary style="cursor:pointer;font-weight:700">Статусы для разработчика (GET /api/shop/online)</summary><pre id="apiJson" style="margin-top:12px">${esc(JSON.stringify(st,null,2))}</pre></details></div>
  <div class="card pn"><h3>${esc(t('o_preview'))}</h3><div class="phone"><iframe src="book.html#${esc(pid)}" title="${esc(t('o_preview'))}" loading="lazy"></iframe></div></div></div>`;
- if(QZ.mode==='supabase'&&QZ.account.onlineStatus)QZ.account.onlineStatus(tn).then(x=>{const el=$('#apiJson');if(el&&x)el.textContent=JSON.stringify(x,null,2)}).catch(()=>{});
+ if(QZ.mode==='rest'&&QZ.account.onlineStatus)QZ.account.onlineStatus(tn).then(x=>{const el=$('#apiJson');if(el&&x)el.textContent=JSON.stringify(x,null,2)}).catch(()=>{});
  $('#view').onclick=async e=>{const c=e.target.closest('[data-copy]');if(c){QZ.copy(c.dataset.copy);return}
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='pubBtn'||b.id==='unpubBtn'){await pubAction(b.id==='pubBtn');return}
@@ -508,14 +508,14 @@ function sched(){
 
 /* ---------- integrations: honest status, no fake connections ---------- */
 function integr(){
- setTop(t('m_integr'));const ig=tn.settings.integrations,tp=tn.settings.templates;const sbm=QZ.mode==='supabase';
- const card=(ch,logo,title,sub,steps)=>`<div class="card ic"><div class="h"><div class="lg" style="${logo}">${ch==='whatsapp'?svg('integr',22):`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5L2.5 11l6.5 2.2 2.3 6.8 3.6-4.6 5 3.8z"/><path d="M9 13.2l8-6.2"/></svg>`}</div><div style="flex:1"><b>${esc(title)}</b><div class="mut sm">${esc(sub)}</div></div><span class="badge ${sbm&&ig[ch].enabled?'info':''}">${esc(sbm&&ig[ch].enabled?'Включено · нужен воркер':t('i_not_connected'))}</span></div>
+ setTop(t('m_integr'));const ig=tn.settings.integrations,tp=tn.settings.templates;const sbm=QZ.mode==='rest';
+ const card=(ch,logo,title,sub,steps)=>`<div class="card ic"><div class="h"><div class="lg" style="${logo}">${ch==='whatsapp'?svg('integr',22):`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5L2.5 11l6.5 2.2 2.3 6.8 3.6-4.6 5 3.8z"/><path d="M9 13.2l8-6.2"/></svg>`}</div><div style="flex:1"><b>${esc(title)}</b><div class="mut sm">${esc(sub)}</div></div><span class="badge ${sbm&&ig[ch].enabled?'info':''}">${esc(sbm&&ig[ch].enabled?'Включено':t('i_not_connected'))}</span></div>
   <label class="chkl"><input type="checkbox" class="sw" data-ch="${ch}" data-f="enabled" ${ig[ch].enabled?'checked':''}> ${esc(sbm?'Ставить уведомления в очередь на сервере':t('i_queue_test'))}</label>
   ${sbm&&ch==='telegram'?`<label class="fld"><span>Chat ID владельца (уведомления о новых записях)</span><input class="in" data-ch="telegram" data-f="owner_chat_id" value="${esc(ig.telegram.owner_chat_id||'')}" inputmode="numeric"></label>`:''}
   <details><summary class="mut sm" style="cursor:pointer;font-weight:650">${esc(t('i_how'))}</summary><ol class="steps" style="margin-top:10px">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></details></div>`;
- $('#view').innerHTML=`${sbm?'':`<div class="note" style="margin-bottom:16px">${I('shield',16)}<span>Отправка сообщений сейчас не работает: её выполняет серверная функция <code>qezek-notify</code> после подключения Supabase. Здесь можно настроить тексты и посмотреть, какие сообщения будут уходить. Токены в браузере не храним.</span></div>`}
- <div class="g c2b" style="margin-top:0">${card('whatsapp','background:color-mix(in srgb,#25D366 16%,transparent);color:#25D366',t('i_wa'),'Meta Cloud API',['Зарегистрируйте Meta Business и номер в WhatsApp Business Platform.','Создайте и отправьте на одобрение шаблоны: <code>booking_created</code>, <code>booking_reminder</code>.','Выполните <code>supabase secrets set WA_TOKEN=… WA_PHONE_NUMBER_ID=… WA_TEMPLATE_CREATED=booking_created</code>.','Разверните функцию <code>qezek-notify</code> и включите cron (SETUP.md, шаг 7).'])}
- ${card('telegram','background:color-mix(in srgb,#2AABEE 16%,transparent);color:#2AABEE',t('i_tg'),'@BotFather',['Создайте бота в @BotFather и получите токен.','<code>supabase secrets set TG_BOT_TOKEN=… TG_WEBHOOK_SECRET=…</code>','Подключите webhook: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/setWebhook?url=…/functions/v1/qezek-notify/telegram&amp;secret_token=…</code>','Клиент нажимает /start по ссылке из подтверждения — чат привязывается к записи.'])}</div>
+ $('#view').innerHTML=`
+ <div class="g c2b" style="margin-top:0">${card('whatsapp','background:color-mix(in srgb,#25D366 16%,transparent);color:#25D366',t('i_wa'),'Meta Cloud API',['Зарегистрируйте Meta Business и номер в WhatsApp Business Platform.','Создайте и отправьте на одобрение шаблоны: <code>booking_created</code>, <code>booking_reminder</code>.','Настройте WA_TOKEN, WA_VERSION и WA_PHONE_NUMBER_ID на сервере.'])}
+ ${card('telegram','background:color-mix(in srgb,#2AABEE 16%,transparent);color:#2AABEE',t('i_tg'),'@BotFather',['Создайте бота в @BotFather и получите токен.','<code>TG_BOT_TOKEN=… TG_WEBHOOK_SECRET=…</code>','Подключите webhook: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/setWebhook?url=…/api/public/telegram&amp;secret_token=…</code>','Клиент нажимает /start по ссылке из подтверждения — чат привязывается к записи.'])}</div>
  <div class="g c2b"><div class="card pn"><h3>${esc(t('i_templates'))}</h3><p class="mut sm" style="margin:-6px 0 12px">${esc(t('i_vars'))}: {name} {salon} {date} {time} {service} {master} {code} {address} {link}</p>
   ${['created','cancelled','moved','reminder'].map(k=>`<label class="fld" style="margin-bottom:12px"><span>${esc(t('i_'+k))}</span><textarea class="in" data-tp="${k}" rows="3">${esc(tp[k])}</textarea></label>`).join('')}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="isv">${esc(t('a_save'))}</button>${sbm?'':`<button class="btn" id="itest">Тест → очередь</button>`}</div></div>
@@ -530,9 +530,9 @@ function integr(){
 }
 
 /* ---------- settings ---------- */
-const ROLE_TXT={owner:['Владелец','Всё, включая тарифы, роли и удаление салона.'],admin:['Администратор','Календарь, клиенты, мастера, услуги, графики и настройки салона.'],master:['Мастер','Только свой календарь и свои клиенты; меняет статусы своих визитов.']};
+
 function settings(){
- setTop(t('m_settings'));const s=tn.settings;const sbm=QZ.mode==='supabase';const own=role()==='owner';
+ setTop(t('m_settings'));const s=tn.settings;const sbm=QZ.mode==='rest';const own=role()==='owner';
  const F=(k,l,type='text',extra='')=>`<label class="fld"><span>${esc(t(l))}</span><input class="in" name="${k}" type="${type}" value="${esc(s[k])}" ${extra}></label>`;
  $('#view').innerHTML=`<form id="sf" novalidate><div class="g c2b" style="margin-top:0"><div class="card pn" style="display:grid;gap:14px"><h3>${esc(t('a_salon'))}</h3>
  ${F('name','su_name')}
@@ -554,12 +554,12 @@ function settings(){
  <p class="mut sm">tenant_id: <code>${esc(tn.id)}</code></p>
  ${subCard()}</div></div>
  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="submit">${esc(t('a_save'))}</button></div></form>
- <div class="g c2b"><div class="card pn"><h3>${esc(t('a_roles'))}</h3><div id="roles">${Object.entries(ROLE_TXT).map(([k,[n,d]])=>`<div class="rw"><span class="badge ${k==='owner'?'ok':k==='admin'?'info':''}">${esc(n)}</span><div class="tx"><span style="color:var(--ink2)">${esc(d)}</span></div></div>`).join('')}</div>
-  ${sbm?(own?`<div id="mem" style="margin-top:12px"><p class="mut sm">…</p></div><form id="addm" style="display:grid;gap:10px;margin-top:12px" novalidate><div class="g2"><input class="in" name="email" type="email" placeholder="email сотрудника" required><select class="in" name="role"><option value="admin">${esc(ROLE_TXT.admin[0])}</option><option value="master">${esc(ROLE_TXT.master[0])}</option></select></div><select class="in" name="staff"><option value="">— ${esc(t('f_master'))} —</option>${tn.staff.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button class="btn" type="submit">${I('plus',15)}${esc(t('a_add'))}</button><p class="mut sm">Сотрудник сначала регистрируется в QEZEK по своему email.</p></form>`:'')
-  :`<div class="note info" style="margin-top:12px">${I('shield',16)}<span>Роли работают с сервером: вход по email, доступ проверяется в базе через Row Level Security. В демо вы — владелец.</span></div>`}</div>
- <div class="card pn"><h3>${esc(t('sys_mode'))}</h3><div class="rw"><span class="badge ${sbm?'ok':'warn'}"><span class="dot"></span>${esc(sbm?t('sys_mode_sb'):'Демо')}</span><div class="tx"><span style="color:var(--ink2)">${esc(sbm?QZ.cfg.supabaseUrl:t('sys_mode_demo'))}</span></div></div>
+<div class="g c2b"><div class="card pn"><h3>Доступ</h3><p>Управление салоном доступно по логину владельца. Сброс пароля выполняет суперадминистратор.</p><button class="btn" id="changePw">Сменить пароль</button></div>
+
+
+ <div class="card pn"><h3>${esc(t('sys_mode'))}</h3><div class="rw"><span class="badge ${sbm?'ok':'warn'}"><span class="dot"></span>${esc(sbm?t('sys_mode_sb'):'Демо')}</span><div class="tx"><span style="color:var(--ink2)">${esc(sbm?QZ.cfg.restUrl:t('sys_mode_demo'))}</span></div></div>
   ${sbm?'':`<p class="mut sm" style="margin:10px 0 14px">${esc(t('sys_sb_off'))}. <a href="#system">${esc(t('m_system'))}</a></p><button class="btn danger" id="rs">${esc(t('a_reset'))}</button>`}</div></div>`;
- const f=$('#sf');
+ $('#changePw').onclick=()=>passwordView();const f=$('#sf');
  const rs=$('#rs');rs&&(rs.onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){QZ.store.reset();location.hash='dash';location.reload()}else{b.dataset.sure=1;b.textContent=t('a_reset')+'?'}});
  f.onsubmit=async e=>{e.preventDefault();const slug=s.slug;
   if(f.phone.value&&!QZ.validPhone(f.phone.value)){QZ.toast(t('b_err_phone'));return}
@@ -567,53 +567,13 @@ function settings(){
   Object.assign(s,{owner:f.owner.value.trim(),whatsapp:QZ.normPhone(f.whatsapp.value),instagram:f.instagram.value.trim().replace(/^@/,''),telegram:f.telegram.value.trim().replace(/^@/,''),name:f.name.value.trim()||s.name,slug,city:f.city.value,phone:QZ.normPhone(f.phone.value),address:f.address.value,desc:f.desc.value,open:f.open.value||'09:00',close:f.close.value||'21:00',step:+f.step.value,notice:+f.notice.value||0,horizon:Math.min(90,+f.horizon.value||30),cancelH:+f.cancelH.value||0,autoConfirm:f.autoConfirm.checked,lang:f.lang.value});
   QZ.sync.settings(tn);QZ.toast(t('a_saved'));render()};
  bindMedia($('#smedia'),s,()=>{QZ.sync.settings(tn);$('#smedia').innerHTML=mediaBlock(s)});
- if(sbm&&own){
-  const drawMem=async()=>{try{const list=await QZ.auth.members(tn.id);$('#mem').innerHTML=list.map(m=>`<div class="rw"><div class="tx"><b>${esc(m.email)}</b><span>${esc((ROLE_TXT[m.role]||[m.role])[0])}${m.staff_id?' · '+esc(sf(m.staff_id).name):''}</span></div>${m.role==='owner'?'':`<button class="btn sm ghost" data-rm="${esc(m.user_id)}">${I('x',14)}</button>`}</div>`).join('')}catch(e){$('#mem').textContent=e.message}};drawMem();
-  $('#mem').onclick=async e=>{const b=e.target.closest('[data-rm]');if(b){await QZ.auth.removeMember(tn.id,b.dataset.rm);drawMem()}};
-  $('#addm').onsubmit=async e=>{e.preventDefault();const g=e.target;try{await QZ.auth.addMember(tn.id,g.email.value,g.role.value,g.staff.value);g.reset();QZ.toast(t('a_saved'));drawMem()}catch(err){QZ.toast(err.message==='user_not_found'?'Пользователь с таким email ещё не зарегистрирован':err.message)}};
- }
+
 }
 
 /* ---------- status & architecture ---------- */
-function system(){
- setTop(t('m_system'));const sbm=QZ.mode==='supabase';
- const F=[['Лендинг, тарифы, заявка на подключение','demo','Заявки попадают в панель суперадминистратора; с Supabase — таблица leads'],
- ['Суперадмин: создание аккаунта после оплаты, ID, логин, временный пароль','demo','super.html. С Supabase — Edge Function qezek-admin создаёт пользователя Auth'],
- ['Первичный вход, смена временного пароля, мастер настройки из 4 шагов','demo','Прогресс сохраняется после каждого шага, продолжение при повторном входе'],
- ['Независимые статусы: профиль, публикация, подписка, доступ','demo','В базе: profile_status, pub_status, sub_end, access_mode'],
- ['Условия онлайн-записи (7 проверок) и публикация','demo','В базе: booking_open() внутри функций записи'],
- ['Режимы «только просмотр» и «заблокирован»','demo','В базе: can_write() в политиках RLS, has_role() не пускает при BLOCKED'],
- ['Продление подписки, история оплат и доступа','demo','Таблицы payments и access_log'],
- ['Индивидуальная страница /shop/{publicId}, ссылка и QR не меняются','demo','В базе: public_id + триггер неизменности; vercel.json — маршруты'],
- ['QR-код: PNG, печать (A5), поделиться','partial','В claude.ai печать и системное «Поделиться» заблокированы — плакат сохраняется файлом, шаринг через WhatsApp/Telegram'],
- ['Мультитенантность: свой аккаунт и ссылка у салона','demo','Демо: отдельный ключ хранилища на салон. Сервер: tenant_id + RLS'],
- ['Онлайн-запись без регистрации','demo','Услуга → мастер или любой свободный → время → данные → подтверждение'],
- ['Свободное время','demo','График, перерывы, выходные, занятость, шаг и минимум до записи'],
- ['Отмена и перенос по защищённой ссылке','demo','128-битный токен в ссылке #m-…; на сервере — функции public_*_by_token'],
- ['Календарь: день, неделя, месяц, перетаскивание','demo','Проверка пересечений; на сервере — EXCLUDE-ограничение'],
- ['Дашборд: выручка, клиенты, повторные визиты, загрузка','demo','Считается из записей'],
- ['Онлайн-запись: ссылка, QR, тексты, превью','demo','Скачивание файлов — если просмотрщик разрешает'],
- ['Синхронизация между устройствами','backend','Supabase Realtime (уже в коде backend.js)'],
- ['Регистрация, вход, роли владелец/админ/мастер','backend','Supabase Auth + memberships + RLS (schema.sql)'],
- ['Защита от двойной записи на уровне БД','backend','EXCLUDE USING gist на (staff_id, время)'],
- ['WhatsApp / Telegram: подтверждения, напоминания, уведомления владельцу','backend','Очередь message_outbox + функция qezek-notify; нужны токены Meta и бота'],
- ['Оплата подписки (Kaspi Pay / карты)','backend','Не реализовано: нужен договор с эквайером'],
- ['Хранение ПДн в Казахстане','backend','Ст. 12 Закона РК «О персональных данных»: база на территории РК']];
- const B={demo:['ok','sys_demo'],backend:['warn','sys_backend']};
- $('#view').innerHTML=`<div class="card pn" style="margin-bottom:16px"><h3>${esc(t('sys_mode'))}<span class="badge ${sbm?'ok':'warn'}"><span class="dot"></span>${esc(sbm?t('sys_mode_sb'):t('sys_sb_off'))}</span></h3><p class="mut">${sbm?'Данные читаются и пишутся в Supabase; изменения с других устройств приходят через Realtime.':'Все экраны работают на данных этого браузера. Код для Supabase уже в проекте (backend.js, supabase/schema.sql) и включается заполнением config.js на вашем хостинге. Внутри claude.ai запросы к внешним серверам заблокированы, поэтому боевую версию нужно разместить на Vercel или Netlify.'}</p></div>
- <div class="card" style="padding:4px 8px"><table class="stack"><thead><tr><th>Функция</th><th>Статус</th><th>Комментарий</th></tr></thead><tbody>${F.map(([a,s,c])=>`<tr><td style="font-weight:650">${esc(a)}</td><td><span class="badge ${B[s][0]}">${esc(t(B[s][1]))}</span></td><td class="mut">${esc(c)}</td></tr>`).join('')}</tbody></table></div>
- <div class="card pn" style="margin-top:16px"><h3>Архитектура</h3><div class="arch">
-  <div><b>Интерфейсы</b>index.html — лендинг и заявки<br>/shop/{publicId} (book.html) — страница барбершопа<br>admin.html — CRM барбершопа<br>super.html — суперадминистратор</div>
-  <div><b>Слой данных</b><code>QZ.sync</code> / <code>QZ.api</code> / <code>QZ.remote</code>. Демо: localStorage. Supabase: <code>backend.js</code> — те же вызовы, экраны не меняются.</div>
-  <div><b>Сервер</b>PostgreSQL + RLS по tenant_id, функции public_* для анонимной записи, Realtime, очередь сообщений → Edge Function → WhatsApp Cloud API / Telegram Bot API.</div></div></div>
- <div class="card pn" style="margin-top:16px"><h3>API из ТЗ → реализация</h3><div class="scroll"><table><thead><tr><th>Метод</th><th>Endpoint</th><th>Где реализовано</th></tr></thead><tbody>${QZ.API.map(([m,p,d])=>`<tr><td><span class="badge">${esc(m)}</span></td><td><code>${esc(p)}</code></td><td class="mut">${esc(d)}</td></tr>`).join('')}</tbody></table></div></div>
- <div class="card pn md" style="margin-top:16px" id="setup"><h3>Как подключить Supabase — пошагово</h3><p class="mut">${esc(t('b_loading'))}</p></div>
- <div class="card pn" style="margin-top:16px"><h3>supabase/schema.sql <button class="btn sm" id="cpsql">${I('copy',15)}${esc(t('a_copy'))}</button></h3><pre id="sql" style="max-height:420px">…</pre></div>`;
- let sqlText='';
- fetch('supabase/schema.sql').then(r=>r.ok?r.text():Promise.reject()).then(x=>{sqlText=x;$('#sql').textContent=x}).catch(()=>{$('#sql').textContent='Файл supabase/schema.sql лежит в проекте.'});
- fetch('SETUP.md').then(r=>r.ok?r.text():Promise.reject()).then(md=>{const el=$('#setup');if(el)el.innerHTML='<h3>Как подключить Supabase — пошагово</h3>'+mdToHtml(md.replace(/^# .*\n/,''))}).catch(()=>{const el=$('#setup');if(el)el.lastElementChild.textContent='См. файл SETUP.md в проекте.'});
- $('#cpsql').onclick=()=>QZ.copy(sqlText||$('#sql').textContent);
-}
+function system(){setTop(t('m_system'));$('#view').innerHTML='<div class="card pn"><h3>QEZEK · Spring Boot</h3><p>Данные сохраняются в PostgreSQL. Календарь обновляется каждые 15 секунд. Уведомления обрабатываются сервером.</p></div>'}
+
+
 function mdToHtml(md){const out=[];let list=null,code=null;
  const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
  for(const ln of md.split('\n')){
@@ -660,7 +620,7 @@ function bindMedia(root,s,done){
  root.addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;const k=b.dataset.mdel;if(k==='logo')s.logo='';else s.photos.splice(+k.slice(1),1);done()});
 }
 
-/* ---------- read-only mode: writes blocked in UI (and by RLS on the server) ---------- */
+/* ---------- read-only mode: writes blocked in UI (and by Spring on the server) ---------- */
 function lockWrites(){const deny=()=>{QZ.toast('Режим «только просмотр»: изменения недоступны');load();setTimeout(render,0)};
  for(const k of Object.keys(QZ.sync))QZ.sync[k]=deny;
  for(const k of['create','update','cancel'])QZ.ops[k]=()=>{throw new Error('read_only')}}
@@ -683,7 +643,7 @@ function loginView(msg){
 }
 function passwordView(){
  authShell(`<span class="logo"><span data-mark="28"></span>QEZEK</span>
- <div><h2 style="font-size:24px">Придумайте свой пароль</h2><p class="mut sm" style="margin-top:6px">Вы вошли с временным паролем. Замените его, чтобы продолжить: ${esc(acc.login)}</p></div>
+ <div><h2 style="font-size:24px">Придумайте свой пароль</h2><p class="mut sm" style="margin-top:6px">Установите пароль для аккаунта ${esc(acc.login)}</p></div>
  <form id="pf" style="display:grid;gap:12px" novalidate><label class="fld"><span>Новый пароль (минимум 8 символов)</span><input class="in" name="a" type="password" autocomplete="new-password" minlength="8"></label>
  <label class="fld"><span>Повторите пароль</span><input class="in" name="b" type="password" autocomplete="new-password"></label><p id="pe" role="alert" style="color:var(--red);font-size:13px"></p><button class="btn pri">Сохранить и продолжить</button></form>`);
  document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const f=e.target,pe=document.getElementById('pe');
@@ -720,7 +680,7 @@ function wizard(step){
   document.getElementById('addSt').onclick=()=>document.getElementById('wst').insertAdjacentHTML('beforeend',stRow({id:'',name:'',role:'Барбер'}));
   f.addEventListener('click',e=>{const x=e.target.closest('[data-rmrow]');if(x)x.closest('.wrow').remove()})}
  const wb=document.getElementById('wb');wb&&(wb.onclick=async()=>{if(step===1||step===2)await collect(false);wizard(step-1)});
- const wo=document.getElementById('wout');wo&&(wo.onclick=()=>{QZ.account.logout();location.reload()});
+ const wo=document.getElementById('wout');wo&&(wo.onclick=async()=>{await QZ.account.logout();location.reload()});
  function collect2(){s.whatsapp=QZ.normPhone(f.whatsapp.value);s.instagram=f.instagram.value.trim().replace(/^@/,'');s.telegram=f.telegram.value.trim().replace(/^@/,'')}
  async function collect(strict){
   if(step===1){const v={name:f.name.value.trim(),owner:f.owner.value.trim(),city:f.city.value,phone:f.phone.value,address:f.address.value.trim(),desc:f.desc.value.trim()};
@@ -761,11 +721,11 @@ function finishView(){const pc=QZ.profileChecks(tn);
 
 addEventListener('qz:lang',render);
 addEventListener('storage',()=>{if(QZ.mode!=='demo'||!acc)return;const a=QZ.account.session();if(!a||a.access!==acc.access||a.mustChange){location.reload();return}acc=a;load();render()});
-addEventListener('qz:data',()=>{load();render()});
+addEventListener('qz:data',()=>{acc=QZ.account.session();load();render()});
 addEventListener('qz:remote-error',e=>QZ.toast(e.detail.message==='taken'?t('a_conflict'):'Сервер: '+e.detail.message));
 QZ.bindChrome();
 (async()=>{
- $('#logout').onclick=async()=>{if(QZ.backend&&QZ.auth)await QZ.auth.signOut();QZ.account.logout();location.reload()};
+ $('#logout').onclick=async()=>{await QZ.account.logout();location.reload()};
  if(QZ.backend){let st;try{st=await QZ.backend.boot()}catch(e){loginView(t('b_err_net'));return}
   if(st==='login'){loginView();return}
   if(st==='empty'){loginView('У этой учётной записи нет барбершопа. Обратитесь в QEZEK.');return}}
